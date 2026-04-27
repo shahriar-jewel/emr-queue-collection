@@ -1,0 +1,61 @@
+#add-edit-service-modal.modal.fade
+    .modal-dialog.modal-md
+        .modal-content
+          form#service-form(role='form', action='#', method='POST')
+            .modal-header
+                button.close(type='button', data-dismiss='modal', aria-label='Close')
+                    span(aria-hidden='true') &times;
+                h5.modal-title Service
+            .modal-body
+                .row
+                    .col-md-6
+                        .form-group
+                            input.input-sm.form-control(type='text', id='name', name='name', placeholder=' ', required)
+                            label.control-label(for='name') Service Name
+                        .row
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='number', id='duration', min='0', name='duration', placeholder=' ', required)
+                                    label.control-label(for='duration') Service Duration
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='number', id='maxCapacity', min='0', name='maxCapacity', placeholder=' ', required)
+                                    label.control-label(for='maxCapacity') Max Capacity
+                        .form-group
+                            textarea.form-control(rows='3', id='description', name='description', placeholder=' ', required)
+                            label.control-label(for='description') Service Description
+                        .form-check(style="margin-top: 1rem;")
+                            input.form-check-input(type='checkbox', id='checkbox1', value='1' name='status', checked)
+                            label.form-check-label(for='checkbox1') Is Active
+                    .col-md-6
+                        .form-group
+                                select.form-control.select2(style='width: 100%;' name='categoryId' data-placeholder='Select Category')
+                                    option(value='' disabled selected)='Select Category'
+                                    -if(categories?.length > 0)
+                                          each category in categories
+                                            option(value=category['categoryId'])=category['name']
+                        .form-group
+                                select.form-control.select2(style='width: 100%;' name='availabilityType' data-placeholder='Select Availability Type')
+                                    option(value='' disabled selected)='Select Availability Type'
+                                    option(value='Flexible')='Flexible'
+                                    option(value='Fixed')='Fixed'
+                        .row
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='number', id='price', min='0', name='price', placeholder=' ', required)
+                                    label.control-label(for='price') Service Price
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='currency', name='currency', value='BDT', placeholder=' ', required)
+                                    label.control-label(for='currency') Currency
+                        .form-group
+                                    input.input-sm.form-control(type='number', id='attendantsNumber', value='1', name='attendantsNumber', placeholder=' ', required)
+                                    label.control-label(for='attendantsNumber') Attendants Number
+            .modal-footer
+                div.pull-left
+                    button.btn.btn-primary#button-create-service(type='button', data-loading-text='Loading...')
+                        span.fa.fa-save
+                        |  &nbsp;Save
+                    button.btn.btn-default(type='button', data-dismiss='modal')
+                        span.fa.fa-times-circle
+                        |  &nbsp;Cancel

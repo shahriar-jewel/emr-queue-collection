@@ -1,0 +1,82 @@
+services:
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--replica-read-only", "no"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+
+  # queue-backend-service:
+  #   build:
+  #     context: ./
+  #     dockerfile: backend-service/Dockerfile
+  #   environment:
+  #     NODE_ENV: production
+  #     POSTGRES_HOST: host.docker.internal
+  #     POSTGRES_PORT: 5432
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: secret
+  #     POSTGRES_DB: hospital_queue_system
+  #   container_name: queue-backend-service
+  #   ports:
+  #     - "3088:3000"
+  #   networks:
+  #     - app-network
+
+  queue-api-service:
+    build:
+      context: .
+      dockerfile: api-service/Dockerfile
+    environment:
+      NODE_ENV: production
+      POSTGRES_HOST: host.docker.internal
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: hospital_queue_system
+      TZ: Asia/Dhaka
+    container_name: queue-api-service
+    volumes:
+      - ./api-service:/usr/src/app
+      - ./api-service/build/public/uploads:/usr/src/app/build/public/uploads
+      - /usr/src/app/node_modules
+      - /usr/src/app/build  # Prevents overwriting the build folder
+    ports:
+      - "3089:5000"
+    depends_on:
+      # - queue-backend-service
+      - redis
+    networks:
+      - app-network
+
+  queue-frontend-service:
+    build:
+      context: .
+      dockerfile: frontend-service/Dockerfile
+    container_name: queue-frontend-service
+    ports:
+      - "3090:3001"
+    depends_on:
+      - queue-api-service
+    networks:
+      - app-network
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - NEXT_PUBLIC_SOCKET_BASE_URL=http://localhost:3089
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:3089/api/v1
+    volumes:
+      - ./frontend-service:/usr/src/app
+      - /usr/src/app/node_modules
+      # - /usr/src/app/.next  # Prevents overwriting the Next.js build folder
+
+networks:
+  app-network:
+    driver: bridge
+volumes:
+  redis_data:

@@ -1,0 +1,155 @@
+#add-edit-appointment-modal.modal.fade
+    .modal-dialog.modal-lg
+        .modal-content
+          form#appointment-form(role='form', action='#', method='POST')
+            .modal-header
+                button.close(type='button', data-dismiss='modal', aria-label='Close')
+                    span(aria-hidden='true') &times;
+                h5.modal-title Book Appointment
+            .modal-body
+                .row
+                    .col-md-6
+                        .form-group
+                            input.input-sm.form-control(type='text', id='phbl', name='phbl', placeholder=' ', required)
+                            label.control-label(for='phbl') Patient PHBL
+
+                            <input class="form-control" type="hidden" name="bookingId" id="bookingId">
+
+                        .row
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='firstName', name='firstName', placeholder=' ', required)
+                                    label.control-label(for='firstName') First Name
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='lastName', name='lastName', placeholder=' ', required)
+                                    label.control-label(for='lastName') Last Name
+                        .row
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='number', id='phone', name='phone', placeholder=' ', required)
+                                    label.control-label(for='phone') Mobile No
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='email', name='email', placeholder=' ', required)
+                                    label.control-label(for='email') Email Address
+                        .row
+                            .col-md-6
+                                .form-group
+                                  select.form-control.select2(style='width: 100%;' name='gender' id='gender' data-placeholder='Select Gender')
+                                    option(value='' disabled selected)='Select Gender'
+                                    option(value='M')= 'Male'
+                                    option(value='F')= 'Female'
+                                    option(value='O')= 'Other'
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='date', id='dateOfBirth', name='dateOfBirth', placeholder=' ', required)
+                                    label.control-label(for='dateOfBirth') Date Of Birth
+                        .row
+                            .col-md-6
+                                .form-group
+                                    select.form-control.select2(style='width: 100%;', id='serviceId', name='serviceId', data-placeholder='Select Service')
+                                        option(value='' disabled selected)='Select Service'
+                                        -if(services?.length > 0)
+                                            each service in services
+                                                option(value=service['serviceId'])=service['name']
+                            .col-md-6
+                                .form-group
+                                    select.form-control.select2(style='width: 100%;', id='providerId', name='providerId', data-placeholder='Select Provider')
+                                        option(value='' disabled selected)='Select Provider'
+                        .row 
+                        .form-group
+                            textarea.form-control(rows='3', id='nonCovidTestNameDesc', name='nonCovidTestNameDesc', placeholder=' ', required)
+                            label.control-label(for='nonCovidTestNameDesc') Notes/Non-COVID Test Names
+                    .col-md-6
+                        .form-group
+                            input.input-sm.form-control(type='text', id='sampleCollectionDateTime', autocomplete='off', name='sampleCollectionDateTime', placeholder=' ', required)
+                            label.control-label(for='sampleCollectionDateTime') Appointment Date Time
+                        .form-group
+                            select.form-control.select2(style='width: 100%;', id='areaId', name='areaId', data-placeholder='Select Area')
+                                option(value='' disabled selected)='Select Area'
+                                -if(areas?.length > 0)
+                                    each area in areas
+                                        option(value=area['areaId'])=area['name']
+                                
+                        .form-group
+                            input.input-sm.form-control(type='text', id='address', name='address', placeholder=' ', required)
+                            label.control-label(for='address') Address
+                        .row
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='city', name='city', placeholder=' ', required)
+                                    label.control-label(for='city') City
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='zipCode', name='zipCode', placeholder=' ', required)
+                                    label.control-label(for='zipCode') Zip Code
+                        .row
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='sampleToBeCollected', value='1', name='sampleToBeCollected', placeholder=' ', required)
+                                    label.control-label(for='sampleToBeCollected') Sample To Be Collected
+                            .col-md-6
+                                .form-group
+                                    select.form-control.select2(style='width: 100%;', id='clientType', name='clientType', data-placeholder='Client Type')
+                                        option(value='' disabled selected)='Client Type'
+                                        option(value='general')='General'
+                                        option(value='vip')='VIP'
+                                        option(value='corporate')='Corporate'
+                                        option(value='employee')='Employee'
+                                        option(value='medical-service')='Medical Service'
+                                        option(value='same-day-request')='Same Day Request'
+                        .row
+                        .form-group
+                            select.form-control.select2(style='width: 100%;' name='referralSourceId' id='referralSourceId' data-placeholder='How did Patient hear about Praava?')
+                                option(value='' disabled selected)='How did Patient hear about Praava?'
+                                -if(referralSources?.length > 0)
+                                    each referralSource in referralSources
+                                        option(value=referralSource['referralSourceId'])=referralSource['name']
+                        .form-group
+                            select.form-control.select2(style='width: 100%;' name='confirmationCall' id='confirmationCall' data-placeholder='Confirmation call status')
+                                option(value="unconfirmed") Unconfirmed
+                                option(value="confirmed") Confirmed
+                                option(value="call-1") Call 1
+                                option(value="call-2") Call 2
+                                option(value="call-3") Call 3
+                                option(value="cancelled") Cancelled
+                        .form-group#cancellationReasonDropdown
+                            select.form-control.select2(style='width: 100%;' name='cancellationReason' id='cancellationReason' data-placeholder='Cancellation Reason')
+                                option(value='' disabled selected)='Select Cancel Reason'
+                                option(value="reason 1") Reason 1
+                                option(value="reason 2") Reason 2
+                                option(value="reason 3") Reason 3
+
+                        .row#corporateFields1.mt-3(style='display: none;')
+                            .col-md-6
+                                .form-group
+                                    select.form-control.select2(style='width: 100%;', id='corporateId', name='corporateId', data-placeholder='Select Corporate')
+                                        option(value='' disabled selected)='Select Corporate'
+                                        -if(corporates?.length > 0)
+                                            each corporate in corporates
+                                                option(value=corporate['corporateId'])=corporate['name']
+                            .col-md-6
+                                .form-group
+                                    select.form-control.select2(style='width: 100%;', id='billType', name='billType', data-placeholder='Select Bill Type')
+                                        option(value='' disabled selected)='Select Bill Type'
+                                        option(value='Sponsor Payment')='Sponsor Payment'
+                                        option(value='Cash Payment')='Cash Payment'
+                        .row#corporateFields2.mt-3(style='display: none;')
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='promoCode', name='promoCode', placeholder=' ')
+                                    label.control-label(for='promoCode') Promo Code
+                            .col-md-6
+                                .form-group
+                                    input.input-sm.form-control(type='text', id='servicePrice', name='servicePrice', placeholder=' ')
+                                    label.control-label(for='servicePrice') Service Price
+
+            .modal-footer
+                div.pull-left
+                    button.btn.btn-primary#button-create-appointment(type='button', data-loading-text='Loading...')
+                        span.fa.fa-save
+                        |  &nbsp;Save
+                    button.btn.btn-default(type='button', data-dismiss='modal')
+                        span.fa.fa-times-circle
+                        |  &nbsp;Cancel

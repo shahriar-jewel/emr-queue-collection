@@ -1,0 +1,74 @@
+#show-appointment-modal.modal.fade
+    .modal-dialog.modal-lg
+        .modal-content
+            .modal-header
+                h5.modal-title Appointment Details
+                button.close(type='button', data-dismiss='modal', aria-label='Close')
+                    span(aria-hidden='true') &times;
+            .modal-body.px-0
+                .container-fluid
+                    .row
+                        .col-md-3.mb-3
+                            strong Name  &nbsp; : &nbsp;&nbsp;
+                            span#showPatientName
+                        .col-md-3.mb-3
+                            strong No Of Samples &nbsp; : &nbsp;&nbsp;
+                            span#showNoOfSamples
+                        .col-md-3.mb-3
+                            strong DOB &nbsp; : &nbsp;&nbsp;
+                            span#showDob
+                        .col-md-3.mb-3
+                            strong Provider &nbsp; : &nbsp;&nbsp;
+                            span#showProvider
+                        .col-md-3.mb-3
+                            strong Gender &nbsp; : &nbsp;&nbsp;
+                            span#showGender
+                        .col-md-3.mb-3
+                            strong Payment &nbsp; : &nbsp;&nbsp;
+                            span#showPayment
+                        .col-md-3.mb-3
+                            strong Mobile &nbsp; : &nbsp;&nbsp;
+                            span#showMobile
+                        .col-md-3.mb-3
+                            strong Screening &nbsp; : &nbsp;&nbsp;
+                            span#screening
+                        .col-md-3.mb-3
+                            strong Email &nbsp; : &nbsp;&nbsp;
+                            span#showEmail
+                        .col-md-3.mb-3
+                            strong Meeting URL &nbsp; : &nbsp;&nbsp;
+                            span#meetingUrl
+                        .col-md-3.mb-3
+                            strong Patient ID &nbsp; : &nbsp;&nbsp;
+                            span#showPatientId
+                        .col-md-3.mb-3
+                            strong Invoice Status &nbsp; : &nbsp;&nbsp;
+                            span#showInvoiceStatus
+                        .col-md-3.mb-3
+                            strong Requested Date Time &nbsp; : &nbsp;&nbsp;
+                            span#showRequestedDateTime
+                        .col-md-3.mb-3
+                            strong Collection Date &nbsp; : &nbsp;&nbsp;
+                            span#showCollectionDate
+                        .col-md-3.mb-3
+                            strong Address &nbsp; : &nbsp;&nbsp;
+                            span#showAddress
+                        .col-md-3.mb-3
+                            strong Appointment Notes &nbsp; : &nbsp;&nbsp;
+                            span#showAppointmentNotes
+                        .col-md-3.mb-3
+                            strong Area &nbsp; : &nbsp;&nbsp;
+                            span#showArea
+                        .col-md-3.mb-3
+                            strong Last Modified &nbsp; : &nbsp;&nbsp;
+                            span#showLastModified
+                        .col-md-3.mb-3
+                            strong Created By &nbsp; : &nbsp;&nbsp;
+                            span#showCreatedBy
+                        .col-md-3.mb-3
+                            strong Cancellation Reason &nbsp; : &nbsp;&nbsp;
+                            span#showCancellationReason
+
+            .modal-footer
+                button.btn.btn-secondary(type='button', data-dismiss='modal') Close
+

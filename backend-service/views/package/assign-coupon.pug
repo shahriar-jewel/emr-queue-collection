@@ -1,0 +1,25 @@
+#assign-coupon-modal.modal.fade
+  .modal-dialog.modal-md
+    .modal-content
+      form#assign-coupon-form(role='form', action='', method='POST')
+        .modal-header
+          button.close(type='button', data-dismiss='modal', aria-label='Close')
+            span(aria-hidden='true') &times;
+          h5.modal-title Assign Coupon
+        .modal-body
+          .row
+            .col-md-12
+              .form-group
+                select.form-control.select2(style='width: 100%;' name='couponId' id='couponId' data-placeholder='Select Coupon')
+                    option(value='' disabled selected)='Select Coupons'
+                    -if(coupons?.length > 0)
+                        each coupon in coupons
+                           option(value=coupon['couponId'])=coupon['code'] + ' (' + coupon['discountPercentage'] + '%)' 
+
+        .modal-footer
+          button.btn.btn-primary#button-assign-coupon(type='submit', data-loading-text='Saving...')
+            span.fa.fa-save
+            | &nbsp;Save
+          button.btn.btn-default(type='button', data-dismiss='modal')
+            span.fa.fa-times-circle
+            | &nbsp;Cancel

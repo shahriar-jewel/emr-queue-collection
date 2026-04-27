@@ -1,0 +1,240 @@
+extends ../layout
+block style 
+  style. 
+    .selected-row {
+      background-color: #8A2061 !important;
+      color: white !important;
+    }
+block content
+    section.content-header
+      h1
+        | Patient Uncertified Reports&nbsp;&nbsp; 
+      ol.breadcrumb
+        li
+          a(href='/dashboard')
+            i.fa.fa-dashboard
+            |  Dashboard
+    section.content
+        .row
+          .col-md-12.col-xs-12
+             .box.box-parrot
+                .box-header.with-border
+                    .pull-left
+                        span.title-filter(style='display:flex;align-items:center;') Search:
+                         input.form-control.input-sm(type='text', placeholder='Enter PHBL no.', name='mrno' style='margin-left:10px' id='mrno')
+                         input.form-control.input-sm(type='text', placeholder='Enter patient name ', name='patientName', id='patientName')
+                         select.form-control.input-sm(style='width: 100%;' id='serviceCenterName')
+                            option(selected='selected' value='') ---select department---
+                            option(value='Biochemistry')='Biochemistry'
+                            option(value='Clinical Pathology')='Clinical Pathology'
+                            option(value='Coagulation')='Coagulation'
+                            option(value='Cytology')='Cytology'
+                            option(value='Cytopathology')='Cytopathology'
+                            option(value='Hematology')='Hematology'
+                            option(value='Histopathology')='Histopathology'
+                            option(value='icddrb')='icddrb'
+                            option(value='Immunochemistry')='Immunochemistry'
+                            option(value='Immunohistochemistry')='Immunohistochemistry'
+                            option(value='IMMUNOLOGY')='IMMUNOLOGY'
+                            option(value='Molecular Cancer Diagnostics')='Molecular Cancer Diagnostics'
+                            option(value='Microbiology')='Microbiology'
+                            option(value='Molecular Infection Testing')='Molecular Infection Testing'
+                            option(value='Photometry')='Photometry'
+                            option(value='Pathology')='Pathology'
+                            option(value='Popular Diagnostics')='Popular Diagnostics'
+                            option(value='Serology')='Serology'
+                         button.btn.btn-sm.btn-primary.btn-filter(type='submit' style='margin-left:3px' id='searchBtn') 
+                          span.fa.fa-filter
+                    .pull-right
+                        span.title-filter(style='display:flex;align-items:center') Show:
+                            select.form-control.input-filter.input-sm(id='limitSelect')
+                                option 10
+                                option 25
+                                option 50
+                                option 100
+                .box-body 
+                    .table.table-responsive
+                        table.table.table-striped.table-hover
+                            thead
+                                tr
+                                    th 
+                                      a(href='#') MRNO &nbsp;
+                                        <i class="fa fa-sort-alpha-asc"></i>
+                                    th 
+                                      a(href='#') Patient Name
+                                    th 
+                                      a(href='#') Mobile No
+                                    th 
+                                      a(href='#') Created Date
+                                    th 
+                                      a(href='#') Certified Date
+                                    th 
+                                      a(href='#') Lab Service Name
+                            tbody#reportTableBody
+                                tr 
+                                    td.text-center(colspan='7') No data to display. Use the search filters above to load data.
+
+                .box-footer.clearfix
+                    .pull-left
+                        span.title-filter#title-filter(style='display:flex;align-items:center;') Showing no entries
+                    ul.pagination.pagination-sm.no-margin.pull-right#paginationContainer
+
+block script
+  script.
+    document.addEventListener('DOMContentLoaded', function() {
+      const tableBody = document.getElementById('reportTableBody');
+      const paginationContainer = document.getElementById('paginationContainer');
+      const mrno = document.getElementById('mrno');
+      const patientName = document.getElementById('patientName');
+      const serviceCenterNameSelect = document.getElementById('serviceCenterName');
+      const searchBtn = document.getElementById('searchBtn');
+      const limitSelect = document.getElementById('limitSelect');
+
+      let currentPage = 1;
+      let currentMrno = '';
+      let currentPatientName = '';
+      let limit = limitSelect.value;
+      const selectedRows = new Set();
+      const selectedData = [];
+
+      async function fetchReports(page = 1, mrno = '', patientName = '', serviceCenterName= '', limit = 10) {
+        tableBody.innerHTML = `<tr><td colspan="10" class="text-center"><i class="fa fa-spinner fa-spin" style="font-size: 24px; color: #8A2061;"></i></td></tr>`;
+        try {
+          const response = await fetch(`/reports/data?page=${page}&mrno=${mrno}&patientName=${patientName}&certified=0&serviceCenterName=${serviceCenterName}&limit=${limit}`);
+          const data = await response.json();
+
+          console.log(data);
+
+          if (data?.data?.length > 0) {
+            tableBody.innerHTML = data.data.map(report => `
+              <tr style='cursor:pointer' class="table-row" data-lab-report="${report.LAB_REPORT}" data-id="${report.LAB_RESULT_ID}" data-email="${report.EMAIL}">
+                <td>${report.MRNO}</td>
+                <td>${report.PATIENTNAME}</td>
+                <td>${report.MOBILENO}</td>
+                <td>${report.CREATEDDATETIME}</td>
+                <td>${report.CERTIFIED_DATE}</td>
+                <td>${report.LAB_SERVICE_NAME}</td>
+              </tr>
+            `).join('');
+
+            selectedRows.forEach((id) => {
+              const row = tableBody.querySelector(`[data-id="${id}"]`);
+              if (row) row.classList.add('selected-row');
+          });
+
+          const totalRecords = data.totalRecords.TOTALCOUNT;
+          const startRecord = (currentPage - 1) * limit + 1;
+          const endRecord = Math.min(currentPage * limit, totalRecords);
+
+          document.querySelector('#title-filter').textContent = `Showing ${startRecord} to ${endRecord} of ${totalRecords} entries`;
+
+          } else {
+            tableBody.innerHTML = `<tr><td colspan="10" class="text-center">No data found</td></tr>`;
+            document.querySelector('#title-filter').textContent = 'No entries to display';
+            return;
+          }
+
+          // Generate pagination buttons
+          const totalPages = Math.ceil(data.totalRecords.TOTALCOUNT / limit);
+          renderPagination(totalPages, page);
+
+        } catch (error) {
+          console.error('Error fetching reports:', error);
+          tableBody.innerHTML = `<tr><td colspan="10" class="text-center">Error loading data</td></tr>`;
+          document.querySelector('#title-filter').textContent = 'Error loading entries';
+        }
+      }
+
+      function renderPagination(totalPages, currentPage) {
+        paginationContainer.innerHTML = '';
+
+        const maxVisiblePages = 5; // Maximum number of pages to show around the current page
+        const firstPages = 2;      // Show first two pages
+        const lastPages = 2;       // Show last two pages
+
+        // Helper function to create pagination link
+        const createPageLink = (page, isActive = false) => {
+          const pageItem = document.createElement('li');
+          if (isActive) pageItem.classList.add('active');
+          pageItem.innerHTML = `<a href="#" class="pagination-link" data-page="${page}">${page}</a>`;
+          paginationContainer.appendChild(pageItem);
+        };
+
+        // Show "Previous" button, only if the current page is greater than 1
+        if (currentPage > 1) {
+          const prevItem = document.createElement('li');
+          prevItem.innerHTML = `<a href="#" class="pagination-link" data-page="${currentPage - 1}">« Previous</a>`;
+          paginationContainer.appendChild(prevItem);
+        }
+
+        // Display first few pages
+        for (let i = 1; i <= Math.min(firstPages, totalPages); i++) {
+          createPageLink(i, i === currentPage);
+        }
+
+        // Add ellipsis if there's a gap between first few pages and current page range
+        if (currentPage > firstPages + maxVisiblePages / 2) {
+          paginationContainer.innerHTML += `<li><span>...</span></li>`;
+        }
+
+        // Show pages around the current page
+        const startPage = Math.max(firstPages + 1, currentPage - Math.floor(maxVisiblePages / 2));
+        const endPage = Math.min(totalPages - lastPages, currentPage + Math.floor(maxVisiblePages / 2));
+
+        for (let i = startPage; i <= endPage; i++) {
+          createPageLink(i, i === currentPage);
+        }
+
+        // Add ellipsis if there's a gap between the current range and last few pages
+        if (currentPage < totalPages - lastPages - maxVisiblePages / 2) {
+          paginationContainer.innerHTML += `<li><span>...</span></li>`;
+        }
+
+        // Display last few pages
+        for (let i = Math.max(totalPages - lastPages + 1, endPage + 1); i <= totalPages; i++) {
+          createPageLink(i, i === currentPage);
+        }
+
+        // Show "Next" button, only if the current page is less than totalPages
+        if (currentPage < totalPages) {
+          const nextItem = document.createElement('li');
+          nextItem.innerHTML = `<a href="#" class="pagination-link" data-page="${currentPage + 1}">Next »</a>`;
+          paginationContainer.appendChild(nextItem);
+        }
+      }
+
+       // Update page and fetch data
+      function updatePage(page) {
+        let serviceCenterName = serviceCenterNameSelect.value;
+        currentPage = page;
+        fetchReports(currentPage, currentMrno, currentPatientName, serviceCenterName, limit);
+      }
+
+      // Event listener for pagination links
+      paginationContainer.addEventListener('click', function(event) {
+        if (event.target.classList.contains('pagination-link')) {
+          event.preventDefault();
+          const page = parseInt(event.target.getAttribute('data-page'), 10);
+          if (!isNaN(page)) {
+            updatePage(page);
+          }
+        }
+      });
+
+      // Search and limit event listeners
+      searchBtn.addEventListener('click', () => {
+        selectedRows.clear();
+        selectedData.length = 0;
+        currentMrno = mrno.value;
+        currentPatientName = patientName.value;
+        let serviceCenterName = serviceCenterNameSelect.value;
+        fetchReports(1, currentMrno, currentPatientName, serviceCenterName, limit);
+      });
+      limitSelect.addEventListener('change', () => {
+        limit = limitSelect.value;
+        serviceCenterName = serviceCenterNameSelect.value;
+        currentPage = 1;
+        fetchReports(currentPage, currentMrno, currentPatientName, serviceCenterName, limit);
+      });
+    });
+    

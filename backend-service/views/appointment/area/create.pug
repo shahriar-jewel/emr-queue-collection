@@ -1,0 +1,29 @@
+#add-edit-area-modal.modal.fade
+    .modal-dialog.modal-sm
+        .modal-content
+          form#area-form(role='form', action='#', method='POST')
+            .modal-header
+                button.close(type='button', data-dismiss='modal', aria-label='Close')
+                    span(aria-hidden='true') &times;
+                h5.modal-title Area
+            .modal-body
+                .row
+                    .col-md-12
+                        .form-group
+                            input.input-sm.form-control(type='text', id='name', name='name', placeholder=' ', required)
+                            label.control-label(for='name') Area Name
+                        .form-group
+                            textarea.form-control(rows='3', id='description', name='description', placeholder=' ', required)
+                            label.control-label(for='description') Area Description
+                        .form-check(style="margin-top: 1rem;")
+                            input.form-check-input(type='checkbox', id='checkbox1', value='1' name='status', checked)
+                            label.form-check-label(for='checkbox1') Is Active
+                    
+            .modal-footer
+                div.pull-left
+                    button.btn.btn-primary#button-create-area(type='button', data-loading-text='Loading...')
+                        span.fa.fa-save
+                        |  &nbsp;Save
+                    button.btn.btn-default(type='button', data-dismiss='modal')
+                        span.fa.fa-times-circle
+                        |  &nbsp;Cancel

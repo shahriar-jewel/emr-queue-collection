@@ -1,0 +1,959 @@
+extends ../../layout
+block style
+  style.
+    .selected-row {
+      background-color: #8A2061 !important;
+      color: white !important;
+    }
+
+    .form-group {
+      position: relative;
+      margin-bottom: 7px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 1rem 1rem 0.3rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: none;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.3s, box-shadow 0.3s, padding-top 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        border-color: #8A2061;
+        box-shadow: 0 0 4px rgba(138, 32, 97, 0.6);
+    }
+
+    .form-group label {
+        position: absolute;
+        top: 0.7rem;
+        left: 1rem;
+        transform: translateY(0);
+        font-size: 1rem;
+        color: #aaa;
+        pointer-events: none;
+        transition: all 0.3s;
+        background-color: white;
+        padding: 0 5px;
+    }
+
+    .form-group input:focus + label,
+    .form-group input:not(:placeholder-shown) + label,
+    .form-group textarea:focus + label,
+    .form-group textarea:not(:placeholder-shown) + label {
+        top: -0.6rem; /* Move the label to the top padding */
+        font-size: 0.8rem;
+        color: #8A2061;
+        padding: 0 5px; /* Keeps label inside */
+    }
+
+    .form-group-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .form-check {
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .form-check-input {
+        width: 2rem;
+        height: 2rem;
+        margin: 0;
+        cursor: pointer;
+        accent-color: #8A2061;
+    }
+
+    .form-check-label {
+        font-size: 1rem;
+        color: #555;
+        cursor: pointer;
+        margin-left: 0.1rem;
+        margin-top: 0.5rem;
+    }
+
+    #add-edit-appointment-modal .modal-dialog {
+        max-width: 80%;
+        width: auto;
+    }
+
+    #show-appointment-modal .modal-dialog {
+        max-width: 90%;
+        width: auto;
+    }
+
+    .btn-group .btn-small {
+        padding: 2px 8px;
+        font-size: 12px;
+        line-height: 1.5;
+        border-radius: 3px;
+        background-color: #8A2061;
+        color: white;
+        border: none;
+    }
+    .btn-group .btn-small:hover,
+    .btn-group .btn-small:focus {
+        background-color: #701A4E;
+    }
+    .btn-group .dropdown-menu {
+        font-size: 12px;
+        min-width: 100px;
+    }
+    .caret {
+        margin-left: 2px;
+    }
+
+    /* Ensure the container has limited height and overflow */
+    .table-responsive {
+      max-height: 400px; /* Adjust height as needed */
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* Fix the table header */
+    .table-responsive table thead {
+      position: sticky;
+      top: 0;
+      background-color: #fff; /* Match table background */
+      z-index: 2;
+      box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1); /* Optional shadow for better visibility */
+    }
+
+    .green {
+      background-color: #00a65a !important;
+    }
+    .cancelled {
+      background-color: #dd4b39 !important;
+    }
+
+    
+block content
+    section.content-header
+      h1
+        | Appointment List&nbsp;&nbsp; 
+        button.btn.btn-sm.btn-primary.btn-add(type='submit' style='margin-left:10px' data-toggle='modal', data-target='#add-edit-appointment-modal') 
+            span.fa.fa-plus
+
+        button.btn.btn-sm.btn-primary.btn-download(type='submit' style='margin-left:50px') 
+            span.fa.fa-download
+      ol.breadcrumb
+        li
+          a(href='/dashboard')
+            i.fa.fa-dashboard
+            |  Dashboard
+    section.content
+        .row
+          .col-md-12.col-xs-12
+             .box.box-parrot
+                .box-header.with-border
+                    .pull-left
+                        span.title-filter(style='display:flex;align-items:center;') Search:
+                         input.form-control.input-sm(type='text', placeholder='Enter search criteria', name='search' autocomplete='off' style='margin-left:10px' id='search')
+                         select.form-control.input-filter.input-sm(style='margin-left:3px' name='appointmentStatus' id='appointmentStatus')
+                            option(value='' disabled selected)='Appointment status'
+                            option='confirmed'
+                            option='unconfirmed'
+                            
+                         button.btn.btn-sm.btn-default.btn-filter.date-range-btn#daterange-btn(type="button" style='margin-left:3px')
+                            span#date-range-display Select date range
+                            input#date-range-input(type="hidden" name="" value="")
+                         button.btn.btn-sm.btn-primary.btn-filter(type='submit' style='margin-left:3px' id='searchBtn') 
+                          span.fa.fa-filter
+                    .pull-right
+                        span.title-filter(style='display:flex;align-items:center') Show:
+                            select.form-control.input-filter.input-sm(id='limitSelect')
+                                option 10
+                                option 25
+                                option 50
+                                option 100
+                .box-body 
+                    .table.table-responsive
+                        table.table.table-striped.table-hover#booking_datatable
+                            thead
+                                tr
+                                    th 
+                                      a(href='#') Name &nbsp;
+                                        <i class="fa fa-sort-alpha-asc"></i>
+                                    th 
+                                      a(href='#') Patient Id
+                                    th 
+                                      a(href='#') Mobile
+                                    th 
+                                      a(href='#') Provider
+                                    th 
+                                      a(href='#') No. Of Samples
+                                    th 
+                                      a(href='#') Collection Date
+                                    th 
+                                      a(href='#') Created By
+                                    th
+                                      a(href='#') Status
+                                    th
+                                      a(href='#') Actions
+                            tbody#reportTableBody
+                                tr 
+                                    td.text-center(colspan='9') No data to display. Use the search filters above to load data.
+
+                .box-footer.clearfix
+                    .pull-left
+                        span.title-filter#title-filter(style='display:flex;align-items:center;') Showing no entries
+                    ul.pagination.pagination-sm.no-margin.pull-right#paginationContainer
+    include ./create
+    include ./show
+
+block script
+  script.
+    document.addEventListener('DOMContentLoaded', function() {
+      const tableBody = document.getElementById('reportTableBody');
+      const paginationContainer = document.getElementById('paginationContainer');
+      const searchStr = document.getElementById('search');
+      const appointmentStatus = document.getElementById('appointmentStatus');
+      const searchBtn = document.getElementById('searchBtn');
+      const limitSelect = document.getElementById('limitSelect');
+      const dateRangeDisplay = document.querySelector('#date-range-display');
+
+      let currentPage = 1;
+      let currentSearch = '';
+      let currentAppointmentStatus = '';
+      let limit = limitSelect.value;
+      let dateRange = dateRangeDisplay.textContent;
+
+      async function fetchReports(page = 1, search = '', appointmentStatus = '', dateRange = '', limit = 10) {
+        tableBody.innerHTML = `<tr><td colspan="10" class="text-center"><i class="fa fa-spinner fa-spin" style="font-size: 24px; color: #8A2061;"></i></td></tr>`;
+        try {
+          const response = await fetch(`/api/appointments/data?page=${page}&search=${search}&appointmentStatus=${appointmentStatus}&dateRange=${dateRange}&limit=${limit}`);
+          const data = await response.json();
+
+          console.log(data);
+
+          if (data?.data?.length > 0) {
+            tableBody.innerHTML = data.data.map(appointmentData => {
+            let labelClass = ''; 
+            switch (appointmentData.confirmationCall) {
+              case 'confirmed':
+                labelClass = 'green'; // Green
+                break;
+              case 'unconfirmed':
+                labelClass = 'label-warning'; // Yellow
+                break;
+              case 'cancelled':
+                labelClass = 'cancelled'; // Red
+                break;
+              default:
+                if (['call-1', 'call-2', 'call-3'].includes(appointmentData.confirmationCall)) {
+                  labelClass = 'label-danger';
+                }
+                break;
+            }
+
+            return `
+              <tr style='cursor:pointer' class="table-row">
+                <td>${appointmentData.firstName + ' ' + appointmentData.lastName}</td>
+                <td>${appointmentData.upi}</td>
+                <td>${appointmentData.phone}</td>
+                <td>${appointmentData.providerName}</td>
+                <td>${appointmentData.sampleToBeCollected}</td>
+                <td>${new Date(appointmentData.startDatetime).toLocaleString()}</td>
+                <td>${appointmentData.createdBy}</td>
+                <td>
+                  <span class="label ${labelClass}">
+                    ${appointmentData.confirmationCall}
+                  </span>
+                </td>
+                <td>
+                  <a href="" target="_blank" id='editBooking' class="fa fa-edit" data-bookingId="${appointmentData.bookingId}" style="font-size: 1em;" data-toggle='modal' data-target='#add-edit-appointment-modal'></a>
+                  <a href="" target="_blank" id='showBooking' class="fa fa-info-circle" data-bookingId="${appointmentData.bookingId}" style="font-size: 1em;" data-toggle='modal' data-target='#show-appointment-modal'></a>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          const totalRecords = data.total;
+          const startRecord = (currentPage - 1) * limit + 1;
+          const endRecord = Math.min(currentPage * limit, totalRecords);
+
+          document.querySelector('#title-filter').textContent = `Showing ${startRecord} to ${endRecord} of ${totalRecords} entries`;
+
+          } else {
+            tableBody.innerHTML = `<tr><td colspan="10" class="text-center">No data found</td></tr>`;
+            document.querySelector('#title-filter').textContent = 'No entries to display';
+            return;
+          }
+
+          // Generate pagination buttons
+          const totalPages = Math.ceil(data.total / limit);
+          renderPagination(totalPages, page);
+
+        } catch (error) {
+          console.error('Error fetching reports:', error);
+          tableBody.innerHTML = `<tr><td colspan="10" class="text-center">Error loading data</td></tr>`;
+          document.querySelector('#title-filter').textContent = 'Error loading entries';
+        }
+      }
+
+      function renderPagination(totalPages, currentPage) {
+        paginationContainer.innerHTML = ""
+
+        const maxVisiblePages = 5
+        const firstPages = 2
+        const lastPages = 2
+
+        // Helper function to create pagination link
+        const createPageLink = (page, isActive = false) => {
+          const pageItem = document.createElement("li")
+          if (isActive) pageItem.classList.add("active")
+          pageItem.innerHTML = `<a href="#" class="pagination-link" data-page="${page}">${page}</a>`
+          paginationContainer.appendChild(pageItem)
+        }
+
+        // Show "Previous" button if not on first page
+        if (currentPage > 1) {
+          const prevItem = document.createElement("li")
+          prevItem.innerHTML = `<a href="#" class="pagination-link" data-page="${currentPage - 1}">« Previous</a>`
+          paginationContainer.appendChild(prevItem)
+        }
+
+        // For small number of pages, show all pages without ellipsis
+        if (totalPages <= maxVisiblePages) {
+          for (let i = 1; i <= totalPages; i++) {
+            createPageLink(i, i === currentPage)
+          }
+        } else {
+          // Show first page
+          createPageLink(1, currentPage === 1)
+
+          // Calculate range of pages to show around current page
+          let rangeStart = Math.max(2, currentPage - Math.floor(maxVisiblePages / 2))
+          const rangeEnd = Math.min(totalPages - 1, rangeStart + maxVisiblePages - 3)
+
+          // Adjust range if current page is near the end
+          if (rangeEnd === totalPages - 1) {
+            rangeStart = Math.max(2, rangeEnd - maxVisiblePages + 3)
+          }
+
+          // Show ellipsis after first page if needed
+          if (rangeStart > 2) {
+            paginationContainer.innerHTML += `<li><span>...</span></li>`
+          }
+
+          // Show pages in range
+          for (let i = rangeStart; i <= rangeEnd; i++) {
+            createPageLink(i, i === currentPage)
+          }
+
+          // Show ellipsis before last page if needed
+          if (rangeEnd < totalPages - 1) {
+            paginationContainer.innerHTML += `<li><span>...</span></li>`
+          }
+
+          // Show last page if not already shown
+          if (totalPages > 1) {
+            createPageLink(totalPages, currentPage === totalPages)
+          }
+        }
+
+        // Show "Next" button if not on last page
+        if (currentPage < totalPages) {
+          const nextItem = document.createElement("li")
+          nextItem.innerHTML = `<a href="#" class="pagination-link" data-page="${currentPage + 1}">Next »</a>`
+          paginationContainer.appendChild(nextItem)
+        }
+      }
+
+       // Update page and fetch data
+      function updatePage(page) {
+        currentSearch = search.value;
+        currentAppointmentStatus = appointmentStatus.value;
+        currentPage = page;
+        dateRange = dateRangeDisplay.textContent;
+        fetchReports(currentPage, currentSearch, currentAppointmentStatus, dateRange, limit);
+      }
+
+      // Event listener for pagination links
+      paginationContainer.addEventListener('click', function(event) {
+        if (event.target.classList.contains('pagination-link')) {
+          event.preventDefault();
+          const page = parseInt(event.target.getAttribute('data-page'), 10);
+          if (!isNaN(page)) {
+            updatePage(page);
+          }
+        }
+      });
+
+      // Search and limit event listeners
+      searchBtn.addEventListener('click', () => {
+        currentSearch = search.value;
+        currentAppointmentStatus = appointmentStatus.value;
+        dateRange = dateRangeDisplay.textContent;
+        fetchReports(1, currentSearch, currentAppointmentStatus, dateRange, limit);
+      });
+      limitSelect.addEventListener('change', () => {
+        limit = limitSelect.value;
+        dateRange = dateRangeDisplay.textContent;
+        currentPage = 1;
+        fetchReports(currentPage, currentSearch, currentAppointmentStatus, dateRange, limit);
+      });
+
+      fetchReports(currentPage, currentSearch, currentAppointmentStatus, dateRange, limit);
+    });
+
+    const today = new Date();
+    
+    // Helper function to format date as "Month DD, YYYY"
+    const formatDate = (date) => {
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        return date.toLocaleDateString('en-US', options);
+    };
+
+    const updateDateRange = (start, end) => {
+        const startDate = formatDate(start);
+        const endDate = formatDate(end);
+
+        // Update the displayed date range
+        document.getElementById('date-range-display').innerText = `${startDate} - ${endDate}`;
+
+        // Update the hidden input value
+        document.getElementById('date-range-input').value = `${startDate} - ${endDate}`;
+    };
+
+    // Set default date range
+    //- updateDateRange(today, today);
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const phblInput = document.getElementById("phbl");
+      const form = document.getElementById("appointment-form");
+
+      const serviceSelect = document.getElementById("serviceId");
+      const providerSelect = document.getElementById("providerId");
+
+      const clientTypeSelect = document.getElementById('clientType');
+      const confirmationCallSelect = document.getElementById('confirmationCall');
+
+      function resetFields() {
+        const fieldsToReset = form.querySelectorAll('input:not(#phbl), select, textarea');
+        fieldsToReset.forEach(field => {
+          if (field.tagName === 'SELECT') {
+            field.selectedIndex = 0;
+            field.disabled = false;
+            if ($.fn.select2) {
+              $(field).trigger('change').select2({ disabled: false });
+            }
+          } else {
+            field.value = '';
+            field.readOnly = false;
+          }
+        });
+      }
+
+      function handlePhblInput(event) {
+        const phblValue = event.target.value;
+
+        if (phblValue.length < 10) {
+          resetFields();
+          return;
+        }
+
+        if (/^\d{10}$/.test(phblValue)) {
+          showLoader();
+          fetchPhblDataWithMinimumLoader(phblValue);
+        }
+      }
+
+      function showLoader() {
+        const loaderHtml = '<span id="span-loading" style="position: absolute; height: 100%; width: 100%; z-index: 99; background: rgba(255, 255, 255, 0.4);"><i class="fa fa-spinner fa-spin" style="font-size: 5em !important;margin-left: 45%;margin-top: 15%; color: #8A2061 "></i></span>';
+        $('#add-edit-appointment-modal .modal-header').before(loaderHtml);
+      }
+
+      function hideLoader() {
+        $('#span-loading').remove();
+      }
+
+      async function fetchPhblDataWithMinimumLoader(phblValue) {
+        const minimumLoaderTime = new Promise(resolve => setTimeout(resolve, 1000));
+        const fetchData = fetchPhblData(phblValue);
+
+        try {
+          await Promise.all([minimumLoaderTime, fetchData]);
+        } finally {
+          hideLoader();
+        }
+      }
+
+      async function fetchPhblData(phblValue) {
+        try {
+          phblInput.disabled = true;
+
+          const response = await fetch("/api/appointments/check-phbl", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ phbl: phblValue }),
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+
+            console.log(data);
+
+            if (data.data && data.status === true) {
+              populateFields(data.data);
+            } else {
+                swal({
+                    title: data.message,
+                    icon: data.status ? "success" : "info",
+                    closeOnClickOutside: false,
+                    button: 'OK'
+                }).then(() => { });
+              resetFields();
+            }
+          } else {
+            console.error("Failed to fetch PHBL data:", response.statusText);
+            resetFields();
+          }
+        } catch (error) {
+          console.error("Error during API call:", error);
+          resetFields();
+        } finally {
+          phblInput.disabled = false;
+        }
+      }
+
+      function populateFields(data) {
+          const fieldMapping = new Map([
+            ['firstName', 'FIRSTNAME'],
+            ['lastName', 'LASTNAME'],
+            ['phone', 'MOBILENO'],
+            ['email', 'EMAIL'],
+            ['address', 'ADDRESS'],
+            ['city', 'CITY_NAME'],
+            ['zipCode', 'PIN']
+          ]);
+
+          fieldMapping.forEach((serverField, inputField) => {
+            const field = document.getElementById(inputField);
+            if (field) {
+              field.value = data[serverField] || '';
+              field.readOnly = true;
+            }
+          });
+
+        const genderSelect = document.getElementById("gender");
+        const gender = data.GENDER;
+
+        if (gender === 'MALE') {
+          genderSelect.value = 'M';
+        } else if (gender === 'FEMALE') {
+          genderSelect.value = 'F';
+        } else {
+          genderSelect.value = 'M';
+        }
+
+        genderSelect.readOnly = true;
+
+        if ($.fn.select2) {
+          $(genderSelect).trigger('change').select2({ readOnly: true });
+        }
+
+        const dobInput = document.getElementById("dateOfBirth");
+        const dob = new Date(data.DOB);
+        dobInput.value = dob.toISOString().split('T')[0];
+        dobInput.readOnly = true;
+      }
+
+      if ($.fn.select2) {
+        $(serviceSelect).on('select2:select', async (event) => {
+          const selectedServiceId = event.params.data.id;
+          if (selectedServiceId) {
+            const providers = await fetchProviders(selectedServiceId);
+            console.log(providers);
+            updateProviderDropdown(providers);
+          } else {
+            updateProviderDropdown([]);
+          }
+        });
+
+        $(clientTypeSelect).on('select2:select', async (event) => {
+          const selectedClientType = event.params.data.id;
+          if (selectedClientType === 'corporate') {
+            corporateFields1.style.display = 'block';
+            corporateFields2.style.display = 'block';
+          } else {
+            corporateFields1.style.display = 'none';
+            corporateFields2.style.display = 'none';
+          }
+        });
+
+        $(confirmationCallSelect).on('select2:select', async (event) => {
+          const selectedConfirmationCall = event.params.data.id;
+          if (selectedConfirmationCall === 'cancelled') {
+            cancellationReasonDropdown.style.display = 'block';
+          } else {
+            cancellationReasonDropdown.style.display = 'none';
+          }
+        });
+
+      }
+        
+
+      phblInput.addEventListener("input", handlePhblInput);
+      phblInput.addEventListener("keyup", handlePhblInput);
+    });
+
+    async function fetchProviders(serviceId) {
+        try {
+          const response = await fetch(`/api/appointments/get-providers/${serviceId}`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            return data || [];
+          } else {
+            console.error("Failed to fetch providers:", response.statusText);
+            return [];
+          }
+        } catch (error) {
+          console.error("Error fetching providers:", error);
+          return [];
+        } finally {
+          
+        }
+      }
+
+      function updateProviderDropdown(providers) {
+        const providerSelect = document.getElementById("providerId");
+        providerSelect.innerHTML = '<option value="" disabled selected>Select Provider</option>';
+          if (providers.data && providers.data.length > 0) {
+            providers.data.forEach((provider, index) => {
+              const option = document.createElement('option');
+              option.value = provider.providerId;
+              option.textContent = provider.providerName;
+              if (index === 0) {
+                option.selected = true;
+              }
+              providerSelect.appendChild(option);
+            });
+          } else {
+            const option = document.createElement('option');
+            option.value = "";
+            option.textContent = "No providers available";
+            option.selected = true;
+            providerSelect.appendChild(option);
+          }
+
+        if ($.fn.select2) {
+          $(providerSelect).trigger('change');
+        }
+      }
+
+    $(document).on('click', '#button-create-appointment', function (e) {
+        $('#add-edit-appointment-modal .modal-header').before('<span id="span-loading" style="position: absolute; height: 100%; width: 100%; z-index: 99; background: rgba(255, 255, 255, 0.4);"><i class="fa fa-spinner fa-spin" style="font-size: 5em !important;margin-left: 45%;margin-top: 15%; color: #8A2061 "></i></span>');
+        $.ajax({
+            url: '/api/appointments/create',
+            type: 'POST',
+            dataType: 'JSON',
+            data: $("#appointment-form").serialize(),
+            beforeSend: function () {
+                $('#button-create-appointment').button('loading');
+            },
+            complete: function() {
+                $('#button-create-appointment').button('reset');
+            },
+            success: function(response) {
+                setTimeout(() => {
+                    $('#span-loading').remove();
+                    response.status && $('#add-edit-service-modal').modal('hide');
+                    console.log(response);
+                    swal({
+                        title: response.message,
+                        icon: response.status ? "success" : "info",
+                        closeOnClickOutside: false,
+                        button: 'OK'
+                    }).then(() => { response.status ? window.location.href = window.location.href.replace(/#.*$/, '') : '' });
+                },1000);
+            },
+            error: function(error, textStatus, errorThrown) {
+                $('#span-loading').remove();
+                if (error) {
+                    console.log(error);
+                }
+            }
+        });
+    });
+
+    function formatDateRange(start, end) {
+      const startDate = new Date(start)
+      const endDate = new Date(end)
+
+      const options = {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      }
+      const formattedStart = startDate.toLocaleString("en-US", options)
+      const formattedEnd = endDate.toLocaleString("en-US", options)
+
+      return `${formattedStart} - ${formattedEnd}`
+    }
+
+    function populateDateRangeInput(start, end) {
+      const dateRangeInput = $("#sampleCollectionDateTime")
+      if (dateRangeInput.length) {
+        dateRangeInput.data("daterangepicker").setStartDate(moment(start))
+        dateRangeInput.data("daterangepicker").setEndDate(moment(end))
+      }
+    }
+
+    $(document).ready(function(){
+      $('#booking_datatable').on('click', '#editBooking', function(){
+        var bookingId = $(this).attr('data-bookingId');
+        $('#confirmationCall').closest('.form-group').show();
+        $.ajax({
+          url: '/api/appointments/' + bookingId + '/edit',
+          dataType: "json",
+          success: async function(data) {
+            $('#phbl').val(data['upi'].startsWith("PHBL") ? data['upi'].slice(4) : data['upi']);
+            $('#firstName').val(data['firstName']);
+            $('#lastName').val(data['lastName']);
+            $('#phone').val(data['phone']);
+            $('#email').val(data['email']);
+            $('#bookingId').val(data['bookingId']);
+
+            const genderSelect = document.getElementById("gender");
+            genderSelect.value = data['gender'];
+            if ($.fn.select2) {
+              $(genderSelect).trigger('change').select2();
+            }
+
+            const dobInput = document.getElementById("dateOfBirth");
+            const dob = new Date(data['dateOfBirth']);
+            dobInput.value = dob.toISOString().split('T')[0];
+
+            $('#nonCovidTestNameDesc').val(data['nonCovidTestNameDesc']);
+
+            const referralSourceIdSelect = document.getElementById("referralSourceId");
+            referralSourceIdSelect.value = data['referralSourceId'];
+            if ($.fn.select2) {
+              $(referralSourceIdSelect).trigger('change').select2();
+            }
+
+            const serviceIdSelect = document.getElementById("serviceId");
+            serviceIdSelect.value = data['serviceId'];
+            if ($.fn.select2) {
+              $(serviceIdSelect).trigger('change').select2();
+            }
+
+            if (data['serviceId']) {
+              const providers = await fetchProviders(data['serviceId']);
+              updateProviderDropdown(providers);
+            } else {
+              updateProviderDropdown([]);
+            }
+
+            const providerIdSelect = document.getElementById("providerId");
+            providerIdSelect.value = data['providerId'];
+            if ($.fn.select2) {
+              $(providerIdSelect).trigger('change').select2();
+            }
+
+            const areaIdSelect = document.getElementById("areaId");
+            areaIdSelect.value = data['areaId'];
+            if ($.fn.select2) {
+              $(areaIdSelect).trigger('change').select2();
+            }
+
+            $('#address').val(data['address']);
+            $('#city').val(data['city']);
+            $('#zipCode').val(data['zipCode']);
+            $('#sampleToBeCollected').val(data['sampleToBeCollected']);
+
+            const clientTypeSelect = document.getElementById("clientType");
+            clientTypeSelect.value = data['clientType'];
+            if ($.fn.select2) {
+              $(clientTypeSelect).trigger('change').select2();
+            }
+            const corporateFields1 = document.getElementById('corporateFields1');
+            const corporateFields2 = document.getElementById('corporateFields2');
+
+            const corporateIdSelect = document.getElementById('corporateId');
+            const billTypeSelect = document.getElementById('billType');
+            const promoCode = document.getElementById('promoCode');
+            const servicePrice = document.getElementById('servicePrice');
+
+            if (data['clientType'] === 'corporate') {
+                corporateIdSelect.value = data['corporateId'];
+                if ($.fn.select2) {
+                  $(corporateIdSelect).trigger('change').select2();
+                }
+                billTypeSelect.value = data['billType'];
+                if ($.fn.select2) {
+                  $(billTypeSelect).trigger('change').select2();
+                }
+                promoCode.value = data['promoCode'];
+                servicePrice.value = data['servicePrice'];
+
+                corporateFields1.style.display = 'block';
+                corporateFields2.style.display = 'block';
+              } else {
+                const option = document.createElement('option');
+                const billTypeOption = document.createElement('option');
+                option.value = "";
+                billTypeOption.value = "";
+                option.textContent = "Select Corporate";
+                billTypeOption.textContent = "Select Bill Type";
+                billTypeOption.selected = true;
+                option.selected = true;
+                corporateIdSelect.appendChild(option);
+                billTypeSelect.appendChild(billTypeOption);
+                promoCode.value = '';
+                servicePrice.value = '';
+
+                corporateFields1.style.display = 'none';
+                corporateFields2.style.display = 'none';
+            }
+
+            const startDatetime = data.startDatetime;
+            const endDatetime = data.endDatetime;
+            populateDateRangeInput(startDatetime, endDatetime);
+
+            const confirmationCallSelect = document.getElementById("confirmationCall");
+            const cancellationReasonSelect = document.getElementById("cancellationReason");
+            
+            confirmationCallSelect.value = data['confirmationCall'];
+            if ($.fn.select2) {
+              $(confirmationCallSelect).trigger('change').select2();
+            }
+
+            if(confirmationCallSelect.value === 'cancelled') {
+              cancellationReasonDropdown.style.display = 'block';
+              cancellationReasonSelect.value = data['cancellationReason'];
+              if ($.fn.select2) {
+                $(cancellationReasonSelect).trigger('change').select2();
+              }
+            } else {
+              cancellationReasonDropdown.style.display = 'none';
+            }
+
+            console.log(data);
+          },
+          error: function(error){
+            console.log(error);
+          }
+        });
+      });
+
+
+      $('#booking_datatable').on("click", "#showBooking", function () {
+          var bookingId = $(this).attr('data-bookingId');
+          $.ajax({
+            url: `/api/appointments/show/${bookingId}`,
+            method: "GET",
+            dataType: "json",
+            success: async function(data) {
+              console.log(data);
+              $('#showPatientName').text(data.firstName + ' ' + data.lastName || 'N/A');
+              $('#showNoOfSamples').text(data.sampleToBeCollected || 'N/A');
+              $('#showDob').text(data.dateOfBirth || 'N/A');
+              $('#showProvider').text(data.providerName || 'N/A');
+              $('#showGender').text(data.gender === 'M' ? 'Male' : data.gender === 'F' ? 'Female' : '' || 'N/A');
+              $('#showPayment').text(data.paymentStatus === 'true' ? 'Paid' : 'Unpaid' || 'N/A');
+              $('#showMobile').text(data.phone || 'N/A');
+              $('#screening').text(data.screening || 'N/A');
+              $('#showEmail').text(data.email || 'N/A');
+              $('#meetingUrl').text(data.meeting_url || 'N/A');
+              $('#showPatientId').text(data.upi || 'N/A');
+              $('#showInvoiceStatus').text(data.invoiceStatus || 'N/A');
+              $('#showRequestedDateTime').text(data.createdAt || 'N/A');
+              $('#showCollectionDate').text(new Date(data.startDatetime).toLocaleString() || 'N/A');
+              $('#showAddress').text(data.address || 'N/A');
+              $('#showAppointmentNotes').text(data.nonCovidTestNameDesc || 'N/A');
+              $('#showArea').text(data.areaName || 'N/A');
+              $('#showLastModified').text('On '+ data.updatedAt + ' By ' + data.updatedBy || 'N/A');
+              $('#showCreatedBy').text(data.createdBy || 'N/A');
+              $('#showCancellationReason').text(data.cancellationReason || 'N/A');
+
+              // Show the modal
+              $('#show-appointment-modal').modal('show');
+            },
+            error: function(error){
+              console.log(error);
+            }
+          });
+      });
+
+    });
+
+    $(document).ready(function(){
+      $('.btn-add').on('click',function(){
+        $('#confirmationCall').closest('.form-group').hide();
+        $('#cancellationReasonDropdown').closest('.form-group').hide();
+        $('#bookingId').val('');
+      })
+
+      $('.btn-download').on('click', function () {
+        const dateRangeDisplay = document.querySelector('#date-range-display');
+        let dateRange = dateRangeDisplay.textContent.trim();
+
+        if (!dateRange) {
+            alert("No date range selected!");
+            return;
+        }
+
+        $.ajax({
+            url: `/api/appointments/report/download`,
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({ dateRange }),
+            xhrFields: { responseType: "blob" }, // Handle binary response
+            success: function (blob, status, xhr) {
+                // Get filename from Content-Disposition header
+                const contentDisposition = xhr.getResponseHeader("Content-Disposition");
+                let filename = "Appointment_Report.xlsx";
+                if (contentDisposition) {
+                    const match = contentDisposition.match(/filename="(.+)"/);
+                    if (match.length > 1) {
+                        filename = match[1];
+                    }
+                }
+
+                // Create a Blob from response
+                const blobUrl = window.URL.createObjectURL(blob);
+
+                // Create a temporary download link
+                const a = document.createElement("a");
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+
+                // Cleanup
+                window.URL.revokeObjectURL(blobUrl);
+                document.body.removeChild(a);
+            },
+            error: function (error) {
+                console.log(error);
+                alert("Failed to download. Please try again.");
+            }
+        });
+    });
+
+
+    })
+
+

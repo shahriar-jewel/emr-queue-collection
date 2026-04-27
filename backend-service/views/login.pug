@@ -1,0 +1,102 @@
+doctype html
+html
+  head
+    meta(charset='utf-8')
+    meta(http-equiv='X-UA-Compatible', content='IE=edge')
+    title Banglalink microsite backend portal
+    meta(content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no', name='viewport')
+    link(rel='stylesheet', href='/bower_components/bootstrap/dist/css/bootstrap.min.css')
+    link(rel='stylesheet', href='/bower_components/font-awesome/css/font-awesome.min.css')
+    link(rel='stylesheet', href='/bower_components/Ionicons/css/ionicons.min.css')
+    link(rel='stylesheet', href='/dist/css/AdminLTE.min.css')
+    link(rel='stylesheet', href='/plugins/iCheck/square/blue.css')
+    link(rel='stylesheet', href='https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic')
+    style.
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.4); /* Semi-transparent background with color #8A2061 */
+        z-index: 99;
+        display: none; /* Hide by default */
+        display: flex; /* Use flexbox to center the content */
+        justify-content: center; /* Center horizontally */
+        align-items: center; /* Center vertically */
+      }
+      .spinner {
+        font-size: 5em; /* Adjust size as needed */
+        color: #8A2061; /* Spinner color */
+      }
+      .btn-primary.focus, .btn-primary:focus {
+        color: #fff;
+        background-color: #8A2061 !important;
+        border-color: #8A2061 !important;
+      }
+  body.hold-transition.login-page
+    .login-box
+      .login-logo
+        a(href='/')
+          img(src="/dist/img/praava-logo.png", alt='Praava Logo' width='70px')
+      .login-box-body
+        -if(errorMessage)
+          div.alert.alert-danger(role='alert')=errorMessage
+        p.login-box-msg Sign in to start your session
+        form(action="/login" method="POST" id="loginForm")
+          .form-group.has-feedback
+            input.form-control(type='text', name='empId', placeholder='Enter employee ID', required='required')
+            span.glyphicon.glyphicon-envelope.form-control-feedback
+          .form-group.has-feedback
+            input.form-control(type='password',name='password', placeholder='Enter password')
+            span.glyphicon.glyphicon-lock.form-control-feedback
+          .row
+            .col-xs-8
+              .checkbox.icheck
+                //- label
+                //-   input(type='checkbox')
+                //-   |  Remember Me
+            .col-xs-4
+              button.btn.btn-primary.btn-block.btn-flat(type='submit') Sign In
+        .social-auth-links.text-center
+        a(href='#') I forgot my password
+
+    .loading-overlay#loadingOverlay
+      i.fa.fa-spinner.fa-spin.spinner
+
+    script(src='/bower_components/jquery/dist/jquery.min.js')
+    script(src='/bower_components/bootstrap/dist/js/bootstrap.min.js')
+    script(src='/plugins/iCheck/icheck.min.js')
+    script.
+      $(function () {
+        $('input').iCheck({
+          checkboxClass: 'icheckbox_square-blue',
+          radioClass: 'iradio_square-blue',
+          increaseArea: '20%'
+        });
+
+        // Hide the loading overlay on page load
+        $('#loadingOverlay').hide(); // Ensure the loader is hidden on page load
+
+        // Show loading overlay on form submit
+        $('#loginForm').on('submit', function(event) {
+          event.preventDefault(); // Prevent default form submission
+
+          $('#loadingOverlay').show(); // Show the loading overlay
+
+          // Minimum delay of 2 seconds
+          const minDelay = 1000;
+          const form = this; // Reference to the form
+
+          // Simulate a delay before submitting the form
+          setTimeout(() => {
+            form.submit(); // Submit the form after 2 seconds
+          }, minDelay);
+        });
+      });
+
+      window.onpageshow = function(event) {
+        if (event.persisted) { // If the page is loaded from the cache
+          $('#loadingOverlay').hide(); // Ensure the loader is hidden
+        }
+      };

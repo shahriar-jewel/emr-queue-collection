@@ -1,0 +1,1165 @@
+extends ../layout
+block style
+  style.
+    .selected-row {
+      background-color: #8A2061 !important;
+      color: white !important;
+    }
+
+    .form-group {
+      position: relative;
+      margin-bottom: 7px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 1rem 1rem 0.3rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: none;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.3s, box-shadow 0.3s, padding-top 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        border-color: #8A2061;
+        box-shadow: 0 0 4px rgba(138, 32, 97, 0.6);
+    }
+
+    .form-group label {
+        position: absolute;
+        top: 0.7rem;
+        left: 1rem;
+        transform: translateY(0);
+        font-size: 1rem;
+        color: #aaa;
+        pointer-events: none;
+        transition: all 0.3s;
+        background-color: white;
+        padding: 0 5px;
+    }
+
+    .form-group input:focus + label,
+    .form-group input:not(:placeholder-shown) + label,
+    .form-group textarea:focus + label,
+    .form-group textarea:not(:placeholder-shown) + label {
+        top: -0.6rem; /* Move the label to the top padding */
+        font-size: 0.8rem;
+        color: #8A2061;
+        padding: 0 5px; /* Keeps label inside */
+    }
+
+    .form-group-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .form-check {
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .form-check-input {
+        width: 2rem;
+        height: 2rem;
+        margin: 0;
+        cursor: pointer;
+        accent-color: #8A2061;
+    }
+
+    .form-check-label {
+        font-size: 1rem;
+        color: #555;
+        cursor: pointer;
+        margin-left: 0.1rem;
+        margin-top: 0.5rem;
+    }
+
+    /* Reset modal styles */
+    #add-package-modal .modal {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1050;
+        display: none;
+        outline: 0;
+        overflow: hidden;
+    }
+
+    /* Prevent body scrolling */
+    body.modal-open {
+        overflow: hidden;
+        padding-right: 0 !important;
+    }
+
+    /* Modal dialog styles */
+    #add-package-modal .modal-dialog {
+        position: relative;
+        width: auto;
+        margin: 0;
+        max-width: 800px;
+        height: 100%;
+        display: flex;
+        align-items: stretch;
+    }
+
+    /* Modal content styles */
+    #add-package-modal .modal-content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100vh;
+        background-color: #fff;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        border-radius: 0;
+        outline: 0;
+    }
+
+    /* Modal header styles - Fixed to have title on left and close button on right */
+    #add-package-modal .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px;
+        flex-direction: row; /* Ensure correct direction */
+    }
+
+     #add-package-modal .modal-header .modal-title {
+        margin: 0;
+        line-height: 1.5;
+        order: 0; /* Ensure title is first */
+    }
+
+    #add-package-modal .modal-header .close {
+        order: 1; /* Ensure close button is last */
+        padding: 1rem;
+        margin: -1rem -1rem -1rem auto;
+    }
+
+    /* Modal body styles */
+    #add-package-modal .modal-body {
+        position: relative;
+        flex: 1 1 auto;
+        padding: 15px;
+    }
+
+    /* Scrollable area styles */
+    #add-package-modal .scrollable-area {
+        height: calc(100vh - 130px); /* Adjust based on header and footer height */
+        overflow-y: scroll !important; /* Force scrollbar to always show */
+        overflow-x: hidden;
+    }
+
+    /* Modal footer styles */
+    #add-package-modal .modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 15px;
+    }
+
+    /* Custom scrollbar styles */
+    #add-package-modal .scrollable-area::-webkit-scrollbar {
+        width: 6px;
+        display: block;
+    }
+
+    #add-package-modal .scrollable-area::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    #add-package-modal .scrollable-area::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+
+    #add-package-modal .scrollable-area::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    /* Updated Upload styles with proper image preview containment */
+    .upload-container {
+        width: 100%;
+        margin: 20px 0;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .upload-area {
+        width: 100%;
+        min-height: 150px;
+        border: 2px dashed #a94db8; /* Purple dotted border */
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 20px;
+        transition: border-color 0.3s ease, background-color 0.3s ease;
+        background-color: rgba(169, 77, 184, 0.03); /* Very light purple background */
+        overflow: hidden; /* Prevent content from spilling out */
+    }
+
+    .upload-area:hover {
+        border-color: #8A2061;
+        background-color: rgba(169, 77, 184, 0.05);
+    }
+
+    /* Preview image container */
+    .preview-image-container {
+        width: 100%;
+        max-height: 200px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+    }
+
+    /* Preview image styling */
+    .preview-image {
+        max-width: 100%;
+        max-height: 180px;
+        object-fit: contain; /* Maintain aspect ratio without cropping */
+        border-radius: 4px;
+    }
+
+    /* File preview for PDFs */
+    .file-preview {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .file-name {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #333;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Remove preview button */
+    .remove-preview {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background-color: rgba(0, 0, 0, 0.5);
+        color: white;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .remove-preview:hover {
+        background-color: rgba(0, 0, 0, 0.7);
+    }
+
+    .upload-icon {
+        margin-bottom: 15px;
+        color: #a94db8;
+    }
+
+    .upload-icon i {
+        font-size: 32px;
+    }
+
+    .upload-text {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .upload-formats {
+        font-size: 14px;
+        color: #666;
+    }
+
+    /* Completely hide the file input */
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+
+    /* Add dragover effect */
+    .upload-area.dragover {
+        border-color: #8A2061;
+        background-color: rgba(169, 77, 184, 0.1);
+    }
+
+    /* Checkbox styles */
+    .form-check {
+        display: flex;
+        align-items: center;
+    }
+
+    .form-check-input {
+        margin-right: 8px;
+    }
+
+    .form-check-label {
+        font-weight: normal;
+    }
+
+    .tox-tinymce ul, .tox-tinymce ol {
+        list-style-type: disc !important;
+        padding-left: 20px !important;
+        display: block !important;
+    }
+
+    
+block content
+    section.content-header
+      h1
+        | Package List&nbsp;&nbsp; 
+        button.btn.btn-sm.btn-primary.btn-filter.btn-refresh(type='submit' style='margin-left:10px') 
+            span.fa.fa-refresh
+            span &nbsp;&nbsp;Refresh
+        button.btn.btn-sm.btn-primary.btn-filter.btn-assign_coupon(type='submit' disabled style='margin-left:10px' data-toggle='modal', data-target='#assign-coupon-modal') 
+            span.fa.fa-plus
+            span &nbsp;&nbsp;Assign Coupon
+      ol.breadcrumb
+        li
+          a(href='/dashboard')
+            i.fa.fa-dashboard
+            |  Dashboard
+    section.content
+        .row
+          .col-md-12.col-xs-12
+             .box.box-parrot
+                .box-header.with-border
+                    .pull-left
+                        span.title-filter(style='display:flex;align-items:center;') Search:
+                         input.form-control.input-sm(type='text', placeholder='Enter search criteria', name='search' autocomplete='off' style='margin-left:3px' id='search')
+                         select.form-control.input-filter.input-sm(style='margin-left:3px' name='isFeatured' id='isFeatured')
+                            option(value='All' selected)='All Featured'
+                            option(value='true')='Featured'
+                            option(value='false')='Not Featured'
+                         select.form-control.input-filter.input-sm(style='margin-left:3px' name='status' id='status')
+                            option(value='All' selected)='All Status'
+                            option(value='true')='Active'
+                            option(value='false')='Inactive'
+                         button.btn.btn-sm.btn-primary.btn-filter(type='submit' style='margin-left:3px' id='searchBtn') 
+                          span.fa.fa-filter
+                    .pull-right
+                        span.title-filter(style='display:flex;align-items:center') Show:
+                            select.form-control.input-filter.input-sm(id='limitSelect')
+                                option 10
+                                option 25
+                                option 50
+                                option 100
+                .box-body 
+                    .table.table-responsive
+                        table.table.table-striped.table-hover
+                            thead
+                                tr
+                                    th 
+                                      a(href='#') Package Name &nbsp;
+                                        <i class="fa fa-sort-alpha-asc"></i>
+                                    th 
+                                      a(href='#') Price
+                                    th 
+                                      a(href='#') Status
+                                    th 
+                                      a(href='#') Featured
+                                    th
+                                      a(href='#') Actions
+                            tbody#packageTableBody
+                                tr 
+                                    td.text-center(colspan='5') No data to display. Use the search filters above to load data.
+
+                .box-footer.clearfix
+                    .pull-left
+                        span.title-filter#title-filter(style='display:flex;align-items:center;') Showing no entries
+                    ul.pagination.pagination-sm.no-margin.pull-right#paginationContainer
+    include ./form
+    include ./assign-coupon
+
+block script
+  script.
+    $(document).ready(function() {
+        // Initialize TinyMCE when the modal is shown
+      $('#add-package-modal').on('shown.bs.modal', function() {
+            // Force modal to be full height
+            $('#add-package-modal .modal-dialog').css({
+            'height': '100%',
+            'margin': '0 auto'
+            });
+            
+            $('#add-package-modal .modal-content').css({
+            'height': '100vh',
+            'border-radius': '0'
+            });
+            
+            // Force scrollbar to show
+            $('#add-package-modal .scrollable-area').css({
+            'overflow-y': 'scroll',
+            'height': 'calc(100vh - 130px)'
+            });
+            
+            // Show dummy content to ensure scrolling
+            $('.dummy-content').show();
+
+            
+            // Hide dummy content after TinyMCE is initialized
+            setTimeout(function() {
+            $('.dummy-content').hide();
+            }, 500);
+        });
+        
+          // Handle image preview
+        $('#packageImage').on('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+            // If it's an image, show preview
+            if (file.type.startsWith('image/')) {
+                // Create preview if it doesn't exist
+                $('.upload-area').html(`
+                <div class="preview-image-container">
+                    <img class="preview-image" src="${e.target.result}" alt="Preview">
+                    <div class="remove-preview">
+                    <i class="fa fa-times"></i>
+                    </div>
+                </div>
+                `);
+            } else {
+                // For PDF, show icon and filename
+                $('.upload-area').html(`
+                <div class="file-preview">
+                    <i class="fa fa-file-pdf-o fa-3x"></i>
+                    <p class="file-name">${file.name}</p>
+                    <div class="remove-preview">
+                    <i class="fa fa-times"></i>
+                    </div>
+                </div>
+                `);
+            }
+            
+            // Add click handler to remove preview
+            $('.remove-preview').on('click', function(e) {
+                e.stopPropagation(); // Prevent triggering file input click
+                $('#packageImage').val(''); // Clear file input
+                // Restore original upload area
+                $('.upload-area').html(`
+                <div class="upload-icon">
+                    <i class="fa fa-upload"></i>
+                </div>
+                <div class="upload-text">Click to upload or drag and drop</div>
+                <div class="upload-formats">JPEG, PNG or PDF (max. 5MB)</div>
+                `);
+            });
+            }
+            reader.readAsDataURL(file);
+        }
+        });
+        
+        // Handle drag and drop
+        $('.upload-area').on('dragover', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).addClass('dragover');
+        });
+        
+        $('.upload-area').on('dragleave', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).removeClass('dragover');
+        });
+        
+        $('.upload-area').on('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).removeClass('dragover');
+            
+            if (e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.files.length) {
+            const file = e.originalEvent.dataTransfer.files[0];
+            // Check file type and size
+            const validTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            
+            if (validTypes.includes(file.type) && file.size <= maxSize) {
+                $('#packageImage')[0].files = e.originalEvent.dataTransfer.files;
+                $('#packageImage').trigger('change');
+            } else {
+                alert('Please upload a JPEG, PNG or PDF file under 5MB.');
+            }
+            }
+        });
+        
+        // Reset body overflow when modal is closed
+        //- $('#add-package-modal').on('hidden.bs.modal', function() {
+        //-     tinymce.remove('#packageDescription');
+        //- });
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+      const tableBody           = document.getElementById('packageTableBody');
+      const paginationContainer = document.getElementById('paginationContainer');
+      const searchStr           = document.getElementById('search');
+      const isFeaturedSelect    = document.getElementById('isFeatured');
+      const statusSelect        = document.getElementById('status');
+      const searchBtn           = document.getElementById('searchBtn');
+      const limitSelect         = document.getElementById('limitSelect');
+
+      let currentPage = 1;
+      let currentSearch = '';
+      let limit = limitSelect.value;
+      let isFeatured = isFeaturedSelect.value;
+      let status = statusSelect.value;
+      const selectedRows = new Set();
+      const selectedData = [];
+
+      async function fetchReports(page = 1, search = '', isFeatured = 'All', status = 'All', limit = 10) {
+        tableBody.innerHTML = `<tr><td colspan="10" class="text-center"><i class="fa fa-spinner fa-spin" style="font-size: 24px; color: #8A2061;"></i></td></tr>`;
+        try {
+          const response = await fetch(`/api/products?isFeatured=${isFeatured}&status=${status}&page=${page}&pageSize=${limit}&category=packages&search=${search}`);
+          const data = await response.json();
+
+          console.log(data);
+
+          if (data?.data?.length > 0) {
+            tableBody.innerHTML = data.data.map(package => `
+              <tr style='cursor:pointer' class="table-row" data-productId="${package.productId}" data-category="${package.category}">
+                <td>${package.name}</td>
+                <td>${package.price}</td>
+                <td>
+                  <span class="${package.status === true ? 'label label-danger' : 'label label-success'}">
+                    ${package.status === true ? 'Active' : 'Inactive'}
+                  </span>
+                </td>
+                <td>
+                  <span class="${package.isFeatured === true ? 'label label-danger' : 'label label-success'}">
+                    ${package.isFeatured === true ? 'Featured' : 'Not Featured'}
+                  </span>
+                </td>
+
+                <td>
+                  <a href="#" id='editPackage' class="fa fa-edit", style="font-size: 1em;" data-productId='${package.productId}' data-toggle='modal' data-target='#add-package-modal'></a>
+                </td>
+              </tr>
+            `).join('');
+
+            selectedRows.forEach((id) => {
+              const row = tableBody.querySelector(`[data-productId="${id}"]`);
+              if (row) row.classList.add('selected-row');
+            });
+
+          const totalRecords = data.totalItems;
+          const startRecord = (currentPage - 1) * limit + 1;
+          const endRecord = Math.min(currentPage * limit, totalRecords);
+
+          document.querySelector('#title-filter').textContent = `Showing ${startRecord} to ${endRecord} of ${totalRecords} entries`;
+
+          } else {
+            tableBody.innerHTML = `<tr><td colspan="6" class="text-center">No data found</td></tr>`;
+            document.querySelector('#title-filter').textContent = 'No entries to display';
+            return;
+          }
+
+          // Generate pagination buttons
+          const totalPages = Math.ceil(data.totalItems / limit);
+          renderPagination(totalPages, page);
+
+        } catch (error) {
+          console.error('Error fetching reports:', error);
+          tableBody.innerHTML = `<tr><td colspan="10" class="text-center">Error loading data</td></tr>`;
+          document.querySelector('#title-filter').textContent = 'Error loading entries';
+        }
+      }
+
+      function renderPagination(totalPages, currentPage) {
+        paginationContainer.innerHTML = ""
+
+        const maxVisiblePages = 5
+        const firstPages = 2
+        const lastPages = 2
+
+        // Helper function to create pagination link
+        const createPageLink = (page, isActive = false) => {
+          const pageItem = document.createElement("li")
+          if (isActive) pageItem.classList.add("active")
+          pageItem.innerHTML = `<a href="#" class="pagination-link" data-page="${page}">${page}</a>`
+          paginationContainer.appendChild(pageItem)
+        }
+
+        // Show "Previous" button if not on first page
+        if (currentPage > 1) {
+          const prevItem = document.createElement("li")
+          prevItem.innerHTML = `<a href="#" class="pagination-link" data-page="${currentPage - 1}">« Previous</a>`
+          paginationContainer.appendChild(prevItem)
+        }
+
+        // For small number of pages, show all pages without ellipsis
+        if (totalPages <= maxVisiblePages) {
+          for (let i = 1; i <= totalPages; i++) {
+            createPageLink(i, i === currentPage)
+          }
+        } else {
+          // Show first page
+          createPageLink(1, currentPage === 1)
+
+          // Calculate range of pages to show around current page
+          let rangeStart = Math.max(2, currentPage - Math.floor(maxVisiblePages / 2))
+          const rangeEnd = Math.min(totalPages - 1, rangeStart + maxVisiblePages - 3)
+
+          // Adjust range if current page is near the end
+          if (rangeEnd === totalPages - 1) {
+            rangeStart = Math.max(2, rangeEnd - maxVisiblePages + 3)
+          }
+
+          // Show ellipsis after first page if needed
+          if (rangeStart > 2) {
+            paginationContainer.innerHTML += `<li><span>...</span></li>`
+          }
+
+          // Show pages in range
+          for (let i = rangeStart; i <= rangeEnd; i++) {
+            createPageLink(i, i === currentPage)
+          }
+
+          // Show ellipsis before last page if needed
+          if (rangeEnd < totalPages - 1) {
+            paginationContainer.innerHTML += `<li><span>...</span></li>`
+          }
+
+          // Show last page if not already shown
+          if (totalPages > 1) {
+            createPageLink(totalPages, currentPage === totalPages)
+          }
+        }
+
+        // Show "Next" button if not on last page
+        if (currentPage < totalPages) {
+          const nextItem = document.createElement("li")
+          nextItem.innerHTML = `<a href="#" class="pagination-link" data-page="${currentPage + 1}">Next »</a>`
+          paginationContainer.appendChild(nextItem)
+        }
+      }
+
+       // Update page and fetch data
+      function updatePage(page) {
+        let search = searchStr.value;
+        let isFeatured = isFeaturedSelect.value;
+        let status = statusSelect.value;
+        currentPage = page;
+        fetchReports(currentPage, search, isFeatured, status, limit);
+      }
+
+      // Event listener for pagination links
+      paginationContainer.addEventListener('click', function(event) {
+        if (event.target.classList.contains('pagination-link')) {
+          event.preventDefault();
+          const page = parseInt(event.target.getAttribute('data-page'), 10);
+          if (!isNaN(page)) {
+            updatePage(page);
+          }
+        }
+      });
+
+      // Search and limit event listeners
+      searchBtn.addEventListener('click', () => {
+        currentSearch = search.value;
+        currentIsFeatured = isFeaturedSelect.value;
+        currentStatus = statusSelect.value;
+        fetchReports(1, currentSearch, currentIsFeatured, currentStatus, limit);
+      });
+      limitSelect.addEventListener('change', () => {
+        limit = limitSelect.value;
+        currentIsFeatured = isFeatured.value;
+        currentStatus = status.value;
+        currentPage = 1;
+        fetchReports(currentPage, currentSearch, currentIsFeatured, currentStatus, limit);
+      });
+
+      function updateSelectedData(productId, category, add) {
+          if (add) {
+            selectedData.push({ id: productId, category });
+          } else {
+            const index = selectedData.findIndex(item => item.id === productId);
+            if (index !== -1) selectedData.splice(index, 1);
+          }
+          
+          $('#assign-coupon-form').attr('data-selected-rows', JSON.stringify(selectedData));
+
+          console.log(selectedData)
+      }
+
+      // Row click event listener
+      tableBody.addEventListener('click', function (event) {
+          const row = event.target.closest('.table-row');
+          if (!row) return;
+
+          const productId = row.getAttribute('data-productId');
+          const category = row.getAttribute('data-category');
+          if(selectedRows.size > 0) {
+            $('.btn-assign_coupon').prop('disabled', false)
+          } else {
+            $('.btn-assign_coupon').prop('disabled', true)
+          }
+
+          if (selectedRows.has(productId)) {
+            // Deselect row
+            selectedRows.delete(productId);
+            row.classList.remove('selected-row');
+            updateSelectedData(productId, category, false);
+          } else {
+            // Select row
+            selectedRows.add(productId);
+            row.classList.add('selected-row');
+            updateSelectedData(productId, category, true);
+          }
+
+        if (selectedRows.size > 0) {
+            $('.btn-assign_coupon').prop('disabled', false);
+        } else {
+            $('.btn-assign_coupon').prop('disabled', true);
+        }
+
+          console.log('Selected Rows:', Array.from(selectedRows));
+      });
+
+      fetchReports(currentPage, currentSearch, isFeatured, status, limit);
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+      const fileInput = document.getElementById('packageImage');
+      const imagePreview = document.getElementById('packageImage');
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (!file.type.startsWith('image/')) {
+                    swal({
+                      title: 'Please select an image file',
+                      icon: "info",
+                      closeOnClickOutside: false,
+                      button: 'OK'
+                    }).then(() => { });
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    swal({
+                      title: 'Image size should be less than 5MB',
+                      icon: "info",
+                      closeOnClickOutside: false,
+                      button: 'OK'
+                    }).then(() => { });
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function preventDefaults (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+    });
+
+    $('#packageTableBody').on('click', '#editPackage', function (e) {
+        const productId = $(this).attr('data-productId');
+        $.ajax({
+            url: '/api/packages/edit/' + productId,
+            type: 'GET',
+            data: '',
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                // Store the product ID for update operation
+                $('#package-form').attr('data-product-id', productId);
+                console.log(response)
+                
+                // Update modal title to indicate editing
+                $('#add-package-modal .modal-title').text('Edit Package');
+                
+                // Populate form fields with data
+                $('#packageTitle').val(response.name);
+                $('#packagePrice').val(response.price);
+                $('#packagePosition').val(response.position);
+                
+                // Set checkboxes
+                $('input[name="status"]').prop('checked', Boolean(response.status));
+                $('input[name="isFeatured"]').prop('checked', Boolean(response.isFeatured)); 
+                
+                // Set TinyMCE content
+                if (tinymce.get('packageDescription')) {
+                    tinymce.get('packageDescription').setContent(response.description || '');
+                }
+    
+                // Handle image preview
+                if (response.thumbnailImage && response.thumbnailImage !== null) {
+                    // Check if it's an image file by extension
+                    const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(response.thumbnailImage);
+                    
+                    if (isImage) {
+                        // Show image preview
+                        $('.upload-area').html(`
+                            <div class="preview-image-container">
+                                <img class="preview-image" src="/uploads/${response.thumbnailImage}" alt="Package Image">
+                                <div class="remove-preview">
+                                    <i class="fa fa-times"></i>
+                                </div>
+                            </div>
+                        `);
+                    } else {
+                        // Show PDF or other file type
+                        const fileName = response.thumbnailImage.split('/').pop();
+                        $('.upload-area').html(`
+                            <div class="file-preview">
+                                <i class="fa fa-file-pdf-o fa-3x"></i>
+                                <p class="file-name">${fileName}</p>
+                                <div class="remove-preview">
+                                    <i class="fa fa-times"></i>
+                                </div>
+                            </div>
+                        `);
+                    }
+                    
+                    // Add click handler to remove preview
+                    $('.remove-preview').on('click', function(e) {
+                        e.stopPropagation(); // Prevent triggering file input click
+                        $('#packageImage').val(''); // Clear file input
+                        // Add a hidden input to track that the image should be removed
+                        $('#package-form').append('<input type="hidden" name="remove_image" value="1">');
+                        // Restore original upload area
+                        $('.upload-area').html(`
+                            <div class="upload-icon">
+                                <i class="fa fa-upload"></i>
+                            </div>
+                            <div class="upload-text">Click to upload or drag and drop</div>
+                            <div class="upload-formats">JPEG, PNG or PDF (max. 5MB)</div>
+                        `);
+                    });
+                } else {
+                    $('#packageImage').val(''); // Clear file input
+                        // Add a hidden input to track that the image should be removed
+                        $('#package-form').append('<input type="hidden" name="remove_image" value="1">');
+                        // Restore original upload area
+                        $('.upload-area').html(`
+                            <div class="upload-icon">
+                                <i class="fa fa-upload"></i>
+                            </div>
+                            <div class="upload-text">Click to upload or drag and drop</div>
+                            <div class="upload-formats">JPEG, PNG or PDF (max. 5MB)</div>
+                        `);
+                }
+                
+                // Update save button text to indicate update
+                $('#button-save-package').html('<span class="fa fa-save"></span> &nbsp;Update');
+                
+                // Remove loading spinner after a delay
+                setTimeout(() => {
+                    $('#span-loading').remove();
+                }, 1000);
+            },
+            error: function(error, textStatus, errorThrown) {
+                $('#span-loading').remove();
+                if (error) {
+                    console.log(error);
+                    // Show error message
+                    alert('Failed to load package data. Please try again.');
+                }
+            }
+        });
+    });
+
+    // Save button click handler
+    $('#button-save-package').on('click', function() {
+        // Show loading state
+        $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
+        
+        // Create FormData object to handle file uploads and form fields
+        const formData = new FormData();
+        
+        // Get basic form field values
+        const packageTitle = $('#packageTitle').val();
+        const packagePrice = $('#packagePrice').val();
+        const packagePosition = $('#packagePosition').val();
+        const isActive = $('input[name="status"]').is(':checked') ? 1 : 0;
+        const isFeatured = $('input[name="isFeatured"]').is(':checked') ? 1 : 0;
+        
+        // Validate required fields
+        if (!packageTitle) {
+            alert('Please enter a package title');
+            $('#button-save-package').prop('disabled', false).html('<span class="fa fa-save"></span> &nbsp;Save');
+            return;
+        }
+        
+        if (!packagePrice) {
+            alert('Please enter a package price');
+            $('#button-save-package').prop('disabled', false).html('<span class="fa fa-save"></span> &nbsp;Save');
+            return;
+        }
+        
+        // Add form fields to FormData
+        formData.append('name', packageTitle);
+        formData.append('price', packagePrice);
+        formData.append('position', packagePosition);
+        formData.append('status', isActive);
+        formData.append('isFeatured', isFeatured);
+        
+        // Get TinyMCE content
+        if (tinymce.get('packageDescription')) {
+            formData.append('description', tinymce.get('packageDescription').getContent());
+        }
+        
+        // Add file if selected
+        const fileInput = document.getElementById('packageImage');
+        if (fileInput.files.length > 0) {
+            formData.append('thumbnailImage', fileInput.files[0]);
+        }
+        
+        // Check if this is an update operation
+        const productId = $('#package-form').attr('data-product-id');
+        const isUpdate = productId ? true : false;
+        
+        // If updating, add the product ID to the form data
+        if (isUpdate) {
+            formData.append('productId', productId);
+        }
+        
+        // Check if image should be removed
+        if ($('input[name="remove_image"]').length > 0) {
+            formData.append('remove_image', 1);
+        }
+        
+        // Set the appropriate URL and method
+        const url = isUpdate ? `/api/packages/update/${productId}` : '/api/packages/create';
+        const method = isUpdate ? 'PUT' : 'POST';
+        
+        // Make the AJAX request
+        $.ajax({
+            url: url,
+            type: method,
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                // Reset button state
+                $('#button-save-package').prop('disabled', false).html('<span class="fa fa-save"></span> &nbsp;Save');
+                console.log(response)
+                // Check if response contains success status
+                if (response.status) {
+                    // Show success message
+
+                    swal({
+                        title: isUpdate ? 'Package updated successfully!' : 'Package created successfully!',
+                        icon: "success",
+                        closeOnClickOutside: false,
+                        button: 'OK'
+                    }).then(() => { 
+                        $('#add-package-modal').modal('hide');
+                        response.status ? window.location.href = window.location.href.replace(/#.*$/, '') : '';
+                    });
+                } else {
+                    // Show error message if response indicates failure
+                    swal({
+                        icon: "error",
+                        title: 'Error',
+                        text: response.message || 'Failed to save package. Please try again.',
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                // Reset button state
+                $('#button-save-package').prop('disabled', false).html('<span class="fa fa-save"></span> &nbsp;Save');
+                
+                // Parse error response
+                let errorMessage = 'Failed to save package. Please try again.';
+                
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.message) {
+                        errorMessage = response.message;
+                    } else if (response.error) {
+                        errorMessage = response.error;
+                    }
+                } catch (e) {
+                    console.log('Error parsing error response:', e);
+                }
+                
+                // Show error message
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage,
+                    confirmButtonColor: '#8A2061'
+                });
+                
+                console.log('AJAX Error:', error);
+            }
+        });
+    });
+
+    $(document).on('click', '.btn-refresh', function() {
+        $('#package-form').attr('data-product-id', '');
+        $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Refreshing...');
+        // Set the appropriate URL and method
+        const url = `/api/packages/sync`;
+        const method = 'GET';
+        
+        // Make the AJAX request
+        $.ajax({
+            url: url,
+            type: method,
+            data: '',
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                // Reset button state
+                $('.btn-refresh').prop('disabled', false).html('<span class="fa fa-refresh"></span>');
+                // Check if response contains success status
+                if (response.status) {
+                    // Show success message
+                    swal({
+                        title: response.message,
+                        icon: "success",
+                        closeOnClickOutside: false,
+                        button: 'OK'
+                    }).then(() => { 
+                        response.status ? window.location.href = window.location.href.replace(/#.*$/, '') : '';
+                    });
+                } else {
+                    // Show error message if response indicates failure
+                    swal({
+                        icon: "error",
+                        title: 'Error',
+                        text: response.message || 'Failed to refresh package. Please try again.',
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                // Reset button state
+                $('#button-save-package').prop('disabled', false).html('<span class="fa fa-save"></span> &nbsp;Save');
+                
+                // Parse error response
+                let errorMessage = 'Failed to save package. Please try again.';
+                
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.message) {
+                        errorMessage = response.message;
+                    } else if (response.error) {
+                        errorMessage = response.error;
+                    }
+                } catch (e) {
+                    console.log('Error parsing error response:', e);
+                }
+                
+                // Show error message
+                swal({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage
+                });
+                
+                console.log('AJAX Error:', error);
+            }
+        });
+    })
+
+    $(document).on('click', '#button-assign-coupon', function() {
+        $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
+        // Set the appropriate URL and method
+        const url = `/api/coupons/assign`;
+        const method = 'POST';
+
+        const data = {
+            couponId: $('#couponId').val(),
+            products: JSON.parse($('#assign-coupon-form').attr('data-selected-rows') || '[]'),
+        };
+        
+        // Make the AJAX request
+        $.ajax({
+            url: url,
+            type: method,
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function(response) {
+                // Reset button state
+                console.log(response)
+                $('#button-assign-coupon').prop('disabled', false).html('<span class="fa fa-refresh"></span>');
+                // Check if response contains success status
+                if (response.status) {
+                    // Show success message
+                    swal({
+                        title: response.message,
+                        icon: "success",
+                        closeOnClickOutside: false,
+                        button: 'OK'
+                    }).then(() => { 
+                        response.status ? window.location.href = window.location.href.replace(/#.*$/, '') : '';
+                    });
+                } else {
+                    // Show error message if response indicates failure
+                    swal({
+                        icon: "error",
+                        title: 'Error',
+                        text: response.message || 'Failed to refresh package. Please try again.',
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                // Reset button state
+                $('#button-save-package').prop('disabled', false).html('<span class="fa fa-save"></span> &nbsp;Save');
+                
+                // Parse error response
+                let errorMessage = 'Failed to save package. Please try again.';
+                
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.message) {
+                        errorMessage = response.message;
+                    } else if (response.error) {
+                        errorMessage = response.error;
+                    }
+                } catch (e) {
+                    console.log('Error parsing error response:', e);
+                }
+                
+                // Show error message
+                swal({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage
+                });
+                
+                console.log('AJAX Error:', error);
+            }
+        });
+
+
+    })
+

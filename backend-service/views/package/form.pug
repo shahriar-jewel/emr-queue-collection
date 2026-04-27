@@ -1,0 +1,57 @@
+#add-package-modal.modal.fade(data-backdrop='static', data-keyboard='false')
+  .modal-dialog.modal-dialog-centered
+    .modal-content
+      form#package-form(role='form', action='#', method='POST' enctype='multipart/form-data')
+        .modal-header
+          h5.modal-title Package Update
+          button.close(type='button', data-dismiss='modal', aria-label='Close')
+            span(aria-hidden='true') &times;
+        .modal-body.scrollable-area
+          .row
+            .col-md-12
+              .form-group
+                input.input-sm.form-control(type='text', id='packageTitle', name='packageTitle', placeholder=' ')
+                label.control-label(for='packageTitle') Package Title
+              
+              .row
+                .col-md-6
+                  .form-group
+                    input.input-sm.form-control(type='number', id='packagePrice', name='packagePrice', placeholder=' ', step='0.01')
+                    label.control-label(for='packagePrice') Price
+                .col-md-6
+                  .form-group
+                    input.input-sm.form-control(type='number', id='packagePosition', name='packagePosition', placeholder=' ')
+                    label.control-label(for='packagePosition') Position
+              
+              .row
+                .col-md-6
+                  .form-check(style="margin-bottom: 1rem;")
+                    input.form-check-input(type='checkbox', id='status', name='status', checked)
+                    label.form-check-label(for='status') Is Active
+                .col-md-6
+                  .form-check(style="margin-bottom: 1rem;")
+                    input.form-check-input(type='checkbox', id='isFeatured', name='isFeatured')
+                    label.form-check-label(for='isFeatured') Is Featured
+              
+              .form-group
+                label.control-label(for='packageDescription') Description
+                textarea#packageDescription(name='packageDescription')
+              
+              .form-group
+                label.control-label Upload Thumbnail Image
+                .upload-container
+                  input.file-input(type='file', id='packageImage', name='packageImage', accept='image/jpeg,image/png')
+                  .upload-area(onclick='document.getElementById("packageImage").click()')
+                    .upload-icon
+                      i.fa.fa-upload
+                    .upload-text Click to upload or drag and drop
+                    .upload-formats JPEG, PNG (max. 5MB)
+                
+        .modal-footer
+          div.pull-left
+            button.btn.btn-primary#button-save-package(type='button', data-loading-text='Loading...')
+              span.fa.fa-save
+              |  &nbsp;Save
+            button.btn.btn-default(type='button', data-dismiss='modal')
+              span.fa.fa-times-circle
+              |  &nbsp;Cancel

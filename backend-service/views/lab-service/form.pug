@@ -1,0 +1,27 @@
+#update-service-modal.modal.fade
+    .modal-dialog.modal-sm
+        .modal-content
+          form#service-form(role='form', action='#', method='POST')
+            .modal-header
+                button.close(type='button', data-dismiss='modal', aria-label='Close')
+                    span(aria-hidden='true') &times;
+                h5.modal-title Update Status
+            .modal-body
+                .row
+                    .col-md-6
+                        .form-check(style="margin-top: 1rem;")
+                            input.form-check-input(type='checkbox', id='status', name='status', checked)
+                            label.form-check-label(for='status') Is Active
+                    .col-md-6
+                        .form-check(style="margin-top: 1rem;")
+                            input.form-check-input(type='checkbox', id='isFeatured', name='isFeatured')
+                            label.form-check-label(for='isFeatured') Is Featured
+                    
+            .modal-footer
+                div.pull-left
+                    button.btn.btn-primary#button-update-service(type='button', data-loading-text='Loading...')
+                        span.fa.fa-save
+                        |  &nbsp;Save
+                    button.btn.btn-default(type='button', data-dismiss='modal')
+                        span.fa.fa-times-circle
+                        |  &nbsp;Cancel

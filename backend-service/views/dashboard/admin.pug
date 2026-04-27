@@ -1,0 +1,122 @@
+extends ../layout
+block content
+    section.content-header
+      h1
+        | Dashboard
+      ol.breadcrumb
+        li
+          a(href='/dashboard')
+            i.fa.fa-dashboard
+            |  Dashboard
+    section.content
+        div.row
+          .col-md-4.col-sm-6.col-xs-12
+            .info-box
+              span.info-box-icon.bg-aqua
+                i.fa.fa-user-o
+              .info-box-content
+                span.info-box-text Platform User
+                span.info-box-number 20
+                .progress
+                  .progress-bar.progress-bar-aqua(style='width: 100%')
+          .col-md-4.col-sm-6.col-xs-12
+            .info-box
+              span.info-box-icon.bg-red
+                i.fa.fa-list
+              .info-box-content
+                span.info-box-text Total Appointments
+                span.info-box-number 30
+                .progress
+                  .progress-bar.progress-bar-red(style='width: 100%')
+          .col-md-4.col-sm-6.col-xs-12
+            .info-box
+              span.info-box-icon.bg-parrot
+                i.fa.fa-calendar(style='color: white')
+              .info-box-content
+                span.info-box-text Today's Appointment
+                span.info-box-number 5
+                .progress
+                  .progress-bar.progress-bar-parrot(style='width: 100%')
+        .row
+          .col-md-12
+            .box.box-parrot
+              .box-header
+                h3.box-title Monthly Report
+                .box-tools.pull-right
+                  button.btn.btn-box-tool(type='button', data-widget='collapse')
+                    i.fa.fa-minus
+                  button.btn.btn-box-tool(type='button', data-widget='remove')
+                    i.fa.fa-times
+              .box-body
+                .chart
+                  canvas#barChart(style='height:230px')   
+
+block script
+  script(src='/bower_components/jquery-sparkline/dist/jquery.sparkline.min.js')
+  script.
+    var barChartData = {
+      labels  : ['January', 'February', 'March', 'April', 'May', 'June', 'July','August', 'September', 'October', 'November', 'December'],
+      datasets: [
+        {
+          label               : 'Booking Confirmed',
+          fillColor           : 'rgba(210, 214, 222, 1)',
+          strokeColor         : 'rgba(210, 214, 222, 1)',
+          pointColor          : 'rgba(210, 214, 222, 1)',
+          pointStrokeColor    : '#c1c7d1',
+          pointHighlightFill  : '#fff',
+          pointHighlightStroke: 'rgba(220,220,220,1)',
+          data                : [65, 59, 80, 81, 56, 55, 40, 50, 32, 56, 10,43]
+        },
+        {
+          label               : 'Booking Pending',
+          fillColor           : 'rgba(60,141,188,0.9)',
+          strokeColor         : 'rgba(60,141,188,0.8)',
+          pointColor          : '#3b8bba',
+          pointStrokeColor    : 'rgba(60,141,188,1)',
+          pointHighlightFill  : '#fff',
+          pointHighlightStroke: 'rgba(60,141,188,1)',
+          data                : [28, 48, 40, 19, 86, 27, 90, 60, 87, 60, 83, 54],
+        }
+      ]
+    }
+    var lineChartData = {
+      labels  : ['January', 'February', 'March', 'April', 'May', 'June', 'July','August', 'September', 'October', 'November', 'December'],
+      datasets: [
+        {
+          label               : 'Booking Confirmed',
+          fillColor           : 'rgba(210, 214, 222, 1)',
+          strokeColor         : 'rgba(210, 214, 222, 1)',
+          pointColor          : 'rgba(210, 214, 222, 1)',
+          pointStrokeColor    : '#c1c7d1',
+          pointHighlightFill  : '#fff',
+          pointHighlightStroke: 'rgba(220,220,220,1)',
+          data                : [65, 59, 80, 81, 56, 55, 40, 50, 32, 56, 10,43]
+        }
+      ]
+    }
+    $(function () {
+        var barChartCanvas                   = $('#barChart').get(0).getContext('2d')
+        var barChart                         = new Chart(barChartCanvas)
+        barChartData.datasets[1].fillColor   = '#9e467c'
+        barChartData.datasets[1].strokeColor = '#9e467c'
+        barChartData.datasets[1].pointColor  = '#9e467c'
+        var barChartOptions                  = {
+          scaleBeginAtZero        : true,
+          scaleShowGridLines      : true,
+          scaleGridLineColor      : 'rgba(0,0,0,.05)',
+          scaleGridLineWidth      : 1,
+          scaleShowHorizontalLines: true,
+          scaleShowVerticalLines  : true,
+          barShowStroke           : true,
+          barStrokeWidth          : 2,
+          barValueSpacing         : 5,
+          barDatasetSpacing       : 1,
+          legendTemplate          : '<ul class="<%=name.toLowerCase()%>-legend"><% for (var i=0; i<datasets.length; i++){%><li><span style="background-color:<%=datasets[i].fillColor%>"></span><%if(datasets[i].label){%><%=datasets[i].label%><%}%></li><%}%></ul>',
+          responsive              : true,
+          maintainAspectRatio     : true
+        }
+        barChartOptions.datasetFill = false
+        barChart.Bar(barChartData, barChartOptions);
+
+       })
+          

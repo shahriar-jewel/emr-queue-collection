@@ -1,0 +1,129 @@
+aside.main-sidebar
+        section.sidebar
+          .user-panel
+            .pull-left.image
+              img.img-circle(src='/dist/img/noman.jpg', alt='User Image')
+            .pull-left.info
+              p Noman Juwel
+              a(href='#')
+                i.fa.fa-circle.text-success
+                |  Online
+          form.sidebar-form(action='#', method='get')
+            .input-group
+              input.form-control(type='text', name='q', placeholder='Search...')
+              span.input-group-btn
+                button#search-btn.btn.btn-flat(type='submit', name='search')
+                  i.fa.fa-search
+     
+          ul.sidebar-menu(data-widget='tree')
+            li
+              a(href='/dashboard')
+                i.fa.fa-dashboard
+                |  
+                span  Dashboard
+            li
+              a(href='/orders')
+                i.fa.fa-shopping-cart
+                |  
+                span  Order
+            li
+              a(href='/packages')
+                i.fa.fa-product-hunt
+                |  
+                span  Package
+            li
+              a(href='/lab/services')
+                i.fa.fa-product-hunt
+                |  
+                span  Lab Service
+            li
+              a(href='/imaging/services')
+                i.fa.fa-product-hunt
+                |  
+                span  Imaging Service
+            li
+              a(href='/procedures')
+                i.fa.fa-product-hunt
+                |  
+                span  Procedure
+            li
+              a(href='/coupons')
+                i.fa.fa-gift
+                |  
+                span  Coupon
+            li.treeview
+              a(href='#')
+                i.fa.fa-user-md
+                span  Bulk Email Report
+                span.pull-right-container
+                  i.fa.fa-angle-left.pull-right
+              ul.treeview-menu
+                li
+                  a(href='/reports/certified/page')
+                    i.fa.fa-circle-o
+                    |  Certified Report
+                li
+                  a(href='/reports/uncertified/page')
+                    i.fa.fa-circle-o
+                    |  Uncertified Report
+                li
+                  a(href='/reports/email-sent/page')
+                    i.fa.fa-circle-o
+                    |  Email Sent Report
+            li.treeview
+              a(href='#')
+                i.fa.fa-ticket
+                |  
+                span Appointment Tool
+                span.pull-right-container
+                  i.fa.fa-angle-left.pull-right
+              ul.treeview-menu
+                li.treeview
+                  a(href='#')
+                    i.fa.fa-circle-o
+                    |  Back Office
+                    span.pull-right-container
+                      i.fa.fa-angle-left.pull-right
+                  ul.treeview-menu
+                    li
+                      a(href='/appointments/areas')
+                        i.fa.fa-circle-o
+                        |  Area
+                    li
+                      a(href='/appointments/categories')
+                        i.fa.fa-circle-o
+                        |  Category
+                    li
+                      a(href='/appointments/services')
+                        i.fa.fa-circle-o
+                        |  Service
+                    li
+                      a(href='/appointments/patient-referral-sources')
+                        i.fa.fa-circle-o
+                        |  Referral Source
+                    li
+                      a(href='/appointments/request-origins')
+                        i.fa.fa-circle-o
+                        |  Request Origins
+                    li
+                      a(href='/appointments/referees')
+                        i.fa.fa-circle-o
+                        |  Referee
+                    li
+                      a(href='/appointments/corporates')
+                        i.fa.fa-circle-o
+                        |  Corporate
+                li
+                  a(href='/appointments')
+                    i.fa.fa-circle-o
+                    |  Book Appointment
+            li
+              a(href='https://adminlte.io/docs')
+                i.fa.fa-book
+                |  
+                span Pipedrive
+            li
+              a(href='#')
+                i.fa.fa-circle-o.text-red
+                |  
+                span Documentation

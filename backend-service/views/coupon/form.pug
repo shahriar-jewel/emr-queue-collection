@@ -1,0 +1,38 @@
+#add-coupon-modal.modal.fade
+  .modal-dialog.modal-md
+    .modal-content
+      form#coupon-form(role='form', action='/api/coupons', method='POST')
+        .modal-header
+          button.close(type='button', data-dismiss='modal', aria-label='Close')
+            span(aria-hidden='true') &times;
+          h5.modal-title Add Coupon
+        .modal-body
+          .row
+            .col-md-12
+              .form-group
+                input.input-sm.form-control(type='text', id='code', name='code', placeholder=' ')
+                label.control-label(for='code') Coupon Code
+
+              .form-group
+                input.input-sm.form-control(type='number', id='discountPercentage', name='discountPercentage', placeholder=' ')
+                label.control-label(for='discountPercentage') Discount Percentage
+
+              .form-group
+                input.input-sm.form-control(type='number', id='cappedDiscount', name='cappedDiscount', placeholder=' ')
+                label.control-label(for='cappedDiscount') Capped Discount in BDT
+
+              .form-group
+                input.form-control(type='date', name='expireDate', id='expireDate', required)
+                label.control-label(for='expireDate') Expire Date
+
+              .form-check(style="margin-top: 1rem;")
+                input.form-check-input(type='checkbox', id='status', name='status', checked)
+                label.form-check-label(for='status') Is Active
+
+        .modal-footer
+          button.btn.btn-primary#button-add-coupon(type='submit', data-loading-text='Saving...')
+            span.fa.fa-save
+            | &nbsp;Save
+          button.btn.btn-default(type='button', data-dismiss='modal')
+            span.fa.fa-times-circle
+            | &nbsp;Cancel

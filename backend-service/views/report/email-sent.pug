@@ -1,0 +1,190 @@
+extends ../layout
+block style
+  style.
+    .selected-row {
+      background-color: #8A2061 !important;
+      color: white !important;
+    }
+    #mrno, #patientName, #serviceCenterName {
+      border: none; /* Remove all borders */
+      
+      border-radius: 0; /* Ensure no rounded corners */
+      box-shadow: none; /* Remove shadow effect if any */
+    }
+
+    #daterange-btn {
+      border: none; /* Remove all borders */
+      border-radius: 0; /* Ensure no rounded corners */
+      box-shadow: none; /* Remove shadow effect if any */
+      background-color: white !important;
+    }
+    #daterange-btn:focus {
+      outline: none; /* Remove outline when focused */
+    }
+
+    #serviceCenterName {
+        color: grey; /* Default text color for the dropdown */
+        -webkit-appearance: none; /* Remove the arrow in WebKit browsers */
+        -moz-appearance: none;    /* Remove the arrow in Firefox */
+        appearance: none;         /* Standard syntax */
+        padding-right: 10px;      /* Space to the right to avoid text being hidden behind the arrow */
+        background: none;
+        text-align: left;         /* Optional: adjust text alignment if needed */
+        line-height: 1.5;         /* Adjust line height for vertical alignment */
+    }
+
+    #date-range-display {
+        font-weight: 600;
+        color: grey;
+    }
+    .add-space {
+        margin-right: 5em;
+    }
+    
+block content
+    section.content-header
+      h1
+        | Email Sent Reports&nbsp;&nbsp; 
+      ol.breadcrumb
+        li
+          a(href='/dashboard')
+            i.fa.fa-dashboard
+            |  Dashboard
+    section.content
+        .row
+          .col-md-12.col-xs-12
+             .box.box-parrot
+                .box-header.with-border
+                    .pull-left
+                        span.title-filter(style='display:flex;align-items:center;') Search:
+                         input.form-control.input-sm(type='text', placeholder='Enter PHBL no.', name='mrno' autocomplete='off' style='margin-left:10px' id='mrno')
+                         input.form-control.input-sm(type='text', placeholder='Enter patient name ', name='patientName', style='' id='patientName')
+                         select.form-control.input-sm(style='width: 100%;' id='serviceCenterName')
+                            option(selected='selected' value='') Select department
+                            option(value='Biochemistry')='Biochemistry'
+                            option(value='Clinical Pathology')='Clinical Pathology'
+                            option(value='Molecular Cancer Diagnostics')='Molecular Cancer Diagnostics'
+                         button.btn.btn-sm.btn-default.btn-filter.date-range-btn#daterange-btn(type="button")
+                            span#date-range-display Select date range
+                            input#date-range-input(type="hidden" name="" value="")
+                         button.btn.btn-sm.btn-primary.btn-filter(type='submit' style='margin-left:3px' id='searchBtn') 
+                          span.fa.fa-filter
+                    .pull-right
+                        span.title-filter(style='display:flex;align-items:center') Show:
+                            select.form-control.input-filter.input-sm(id='limitSelect')
+                                option 25
+                                option 50
+                                option 100
+                .box-body 
+                    .table.table-responsive
+                        table.table.table-striped.table-hover
+                            thead
+                                tr
+                                    th 
+                                      a(href='#') MRNO &nbsp;
+                                        <i class="fa fa-sort-alpha-asc"></i>
+                                    th 
+                                      a(href='#') Patient Name
+                                    th 
+                                      a(href='#') Lab Service Name
+                                    th 
+                                      a(href='#') Status
+                            tbody#reportTableBody
+                                tr 
+                                    td.text-center(colspan='5') No data to display. Use the search filters above to load data.
+
+                .box-footer.clearfix
+                    .pull-left
+                        span.title-filter#title-filter(style='display:flex;align-items:center;') Showing no entries
+                    ul.pagination.pagination-sm.no-margin.pull-right#paginationContainer
+
+block script
+  script.
+    document.addEventListener('DOMContentLoaded', function() {
+      const tableBody = document.getElementById('reportTableBody');
+      const paginationContainer = document.getElementById('paginationContainer');
+      const mrno = document.getElementById('mrno');
+      const patientName = document.getElementById('patientName');
+      const serviceCenterNameSelect = document.getElementById('serviceCenterName');
+      const searchBtn = document.getElementById('searchBtn');
+      const limitSelect = document.getElementById('limitSelect');
+      const dateRangeDisplay = document.querySelector('#date-range-display');
+
+      let currentPage = 1;
+      let currentMrno = '';
+      let currentPatientName = '';
+      let limit = limitSelect.value;
+      let dateRange = dateRangeDisplay.textContent;
+      const selectedRows = new Set();
+      const selectedData = [];
+
+      async function fetchReports(page = 1, mrno = '', patientName = '', serviceCenterName= '', dateRange='', limit = 10) {
+        try {
+          const response = await fetch(`/reports/email-sent/data?page=${page}&limit=${limit}`);
+          const data = await response.json();
+
+          if (data?.data?.length > 0) {
+            tableBody.innerHTML = data.data.map(report => {
+                // Determine the background color based on the status
+                let statusBgColor = '';
+
+                switch (report.status.toLowerCase()) {
+                    case 'completed':
+                        statusBgColor = '<span class="label label-success">Completed</span>';
+                        break;
+                    case 'pending':
+                        statusBgColor = '<span class="label label-warning">Pending</span>';
+                        break;
+                    case 'failed':
+                        statusBgColor = '<span class="label label-info">Failed</span>';
+                        break;
+                    case 'processing':
+                        statusBgColor = '<span class="label label-info">Processing</span>';
+                        break;
+                    default:
+                        statusBgColor = '<span class="label label-info">Processing</span>';
+                        break;
+                }
+
+                return `
+                    <tr style='cursor:pointer' class="table-row">
+                        <td>${report.mrno}</td>
+                        <td>${report.patientName}</td>
+                        <td>${report.labServiceName}</td>
+                        <td>${statusBgColor}</td>
+                    </tr>
+                `;
+            }).join('');
+
+          const totalRecords = data.totalRecords;
+          const startRecord = (currentPage - 1) * limit + 1;
+          const endRecord = Math.min(currentPage * limit, totalRecords);
+
+          document.querySelector('#title-filter').textContent = `Showing ${startRecord} to ${endRecord} of ${totalRecords} entries`;
+
+          } else {
+            tableBody.innerHTML = `<tr><td colspan="5" class="text-center">No data found</td></tr>`;
+            document.querySelector('#title-filter').textContent = 'No entries to display';
+            return;
+          }
+
+        } catch (error) {
+          console.error('Error fetching reports:', error);
+          tableBody.innerHTML = `<tr><td colspan="5" class="text-center">Error loading data</td></tr>`;
+          document.querySelector('#title-filter').textContent = 'Error loading entries';
+        }
+      }
+
+      limitSelect.addEventListener('change', () => {
+        limit = limitSelect.value;
+        serviceCenterName = serviceCenterNameSelect.value;
+        dateRange = dateRangeDisplay.textContent;
+        currentPage = 1;
+        fetchReports(currentPage, limit);
+      });
+
+      fetchReports(currentPage, limit);
+      setInterval(() => {
+        fetchReports(currentPage, limit);
+      }, 5000);
+    });
